@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>여행 카드 뽑기</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#24365c">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style id="app-style">
+:root{
+  --bg:#f6f3ee; --ink:#22252b; --sub:#6b6f78; --line:#e4dfd6; --card:#ffffff;
+  --accent:#e2573b; --accent-dark:#c2442b; --navy:#24365c; --ok:#2f8f5b;
+  --r:16px; --shadow:0 2px 10px rgba(30,30,40,.07);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans KR","Malgun Gothic","맑은 고딕",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+h1{margin:0;font-size:28px;font-weight:900;letter-spacing:-.5px}
+h1 small{display:block;font-size:14px;font-weight:500;color:var(--sub);letter-spacing:0;margin-top:4px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;border-radius:10px;font-size:14px;font-weight:500}
+.btn:hover{border-color:#cfc8bb}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn.primary:hover{background:var(--accent-dark)}
+.btn.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--sub)}
+.btn.danger{color:#b3261e;border-color:#f0c9c5;background:#fff}
+
+/* draw panel */
+.draw{background:var(--navy);color:#fff;border-radius:22px;padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center;margin-bottom:26px}
+.draw h2{margin:0 0 6px;font-size:20px}
+.draw p{margin:0 0 14px;color:#c9d2e6;font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:10px}
+.filters label{font-size:12px;color:#c9d2e6;display:flex;flex-direction:column;gap:4px}
+select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.draw .bigbtn{margin-top:16px;width:100%;padding:16px;font-size:18px;font-weight:900;border:none;border-radius:14px;background:var(--accent);color:#fff;letter-spacing:.3px}
+.draw .bigbtn:hover{background:var(--accent-dark)}
+.stage{min-height:250px;perspective:1200px;display:flex;align-items:center;justify-content:center}
+.stage .placeholder{border:2px dashed rgba(255,255,255,.3);border-radius:18px;width:100%;min-height:240px;display:flex;align-items:center;justify-content:center;text-align:center;color:#c9d2e6;padding:20px}
+.flip{width:100%;transform-style:preserve-3d;animation:flipIn .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes flipIn{0%{transform:rotateY(90deg) scale(.9);opacity:0}100%{transform:rotateY(0) scale(1);opacity:1}}
+.shuffle{font-size:56px;animation:wob .12s infinite alternate}
+@keyframes wob{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+
+/* toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:13px}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.count{color:var(--sub);font-size:13px}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{color:var(--ink);background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;border:1px solid #efeae2;position:relative}
+.card .band{padding:16px 16px 12px;color:#fff;position:relative}
+.card .pic{position:relative;height:118px;overflow:hidden;background:#eef2f5}
+.card .pic svg{width:100%;height:100%;display:block}
+.card .pic .stars{position:absolute;left:10px;top:8px;background:rgba(20,24,34,.45);padding:2px 8px;border-radius:999px;margin:0}
+.big .card .pic{height:150px}
+.card .stars{font-size:15px;letter-spacing:1px;color:#ffd75e;text-shadow:0 1px 2px rgba(0,0,0,.25);margin-bottom:6px}
+.card .stars .off{color:rgba(255,255,255,.35)}
+.photo{display:inline-block;margin-top:2px;font-size:12px;font-weight:700;color:var(--navy);text-decoration:none;border:1px solid #d5dbea;border-radius:999px;padding:3px 10px;background:#fff}
+.photo:hover{background:#eef2fa}
+.move .route{margin-top:6px;padding-top:6px;border-top:1px dashed #d5dbea;display:flex;flex-direction:column;gap:3px}
+.card .emoji{font-size:30px;line-height:1}
+.card .name{font-size:18px;font-weight:900;margin-top:8px;letter-spacing:-.3px}
+.card .region{font-size:12px;opacity:.9}
+.card .visited{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.92);color:var(--ok);font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+.card .body{padding:12px 16px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;background:#f3efe8;border-radius:999px;padding:3px 9px;color:#4a4d55}
+.chip.np{background:#e3efe4;color:#2d6a3e;font-weight:700}
+.chip.t100{background:#eae6f6;color:#5a4a8f;font-weight:700}
+.chip.must{background:#fde8e8;color:#a33a3a;font-weight:700}
+.chip.home{background:#e4f1f7;color:#1f6380;font-weight:700}
+.chip.pend{background:#fff3d6;color:#8a6100;font-weight:700}
+.card.no{opacity:.55}
+.reviewbar{display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff7e3;border:1px solid #f1dfae;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:14px}
+.reviewbar.show{display:flex}
+.chip.now{background:#fde4dd;color:var(--accent-dark);font-weight:700}
+.row{font-size:13px}
+.row b{display:block;font-size:11px;color:var(--sub);font-weight:500;margin-bottom:1px}
+.months{display:flex;gap:2px}
+.months span{flex:1;height:6px;border-radius:3px;background:#ece7df}
+.months span.on{background:var(--accent)}
+.months span.cur{outline:2px solid var(--navy);outline-offset:1px}
+.card .actions{display:flex;gap:6px;padding:0 16px 14px}
+.card .actions .btn{padding:6px 10px;font-size:12px}
+.move{background:#f4f6fb;border-radius:10px;padding:9px 11px;font-size:12.5px;color:#3c4150}
+.move .pick{font-size:14px;font-weight:900;color:var(--navy);margin-bottom:3px}
+.move .alt{margin-top:5px;display:flex;flex-direction:column;gap:1px;color:#555b68}
+.move .alt span.win{color:var(--navy);font-weight:700}
+.note{font-size:12px;color:var(--sub);margin-top:10px;line-height:1.6}
+.big .card{box-shadow:0 10px 30px rgba(0,0,0,.25);border:none}
+.big .card .name{font-size:24px}
+.big .card .row{font-size:14px}
+
+.empty{padding:40px;text-align:center;color:var(--sub);background:#fff;border-radius:var(--r);border:1px dashed var(--line)}
+.status{font-size:12px;color:var(--sub);margin-top:24px;text-align:center}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(20,22,30,.45);display:none;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto;z-index:50}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:18px;width:100%;max-width:560px;padding:22px}
+.modal h3{margin:0 0 14px;font-size:19px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form .full{grid-column:1/-1}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub);font-weight:500}
+.form input,.form textarea,.form select{font-family:inherit;font-size:14px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);color:var(--ink);width:100%}
+.form textarea{min-height:64px;resize:vertical}
+.mpick{display:flex;flex-wrap:wrap;gap:4px}
+.mpick button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 0;width:42px;font-size:12px}
+.mpick button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.colors{display:flex;gap:6px}
+.colors button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.colors button.on{box-shadow:0 0 0 2px var(--ink)}
+.modal .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.err{color:#b3261e;font-size:12px;margin-top:8px;min-height:16px}
+
+@media (max-width:760px){
+  .draw{grid-template-columns:1fr}
+  .form{grid-template-columns:1fr}
+  h1{font-size:23px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>🎴 여행 카드 뽑기<small>오송 출발 · 2명 · 언제든 · 가장 빨리 가는 이동수단으로 정리</small></h1>
+    <div style="display:flex;gap:8px">
+      <button class="btn primary" id="installBtn" style="display:none">📲 앱 설치</button>
+      <button class="btn navy" id="addBtn">＋ 새 카드 만들기</button>
+    </div>
+  </header>
+
+  <section class="draw">
+    <div>
+      <h2>오늘은 어디로 떠나볼까요?</h2>
+      <p>조건을 고르고 뽑기를 누르면 카드 한 장이 나와요. 검토에서 👍 넣은 카드만 뽑혀요.</p>
+      <div class="filters">
+        <label>언제 가요?<select id="fMonth"></select></label>
+        <label>얼마나?<select id="fDur">
+          <option value="">상관없음</option><option>당일치기</option><option>1박 2일</option><option>2박 3일</option>
+        </select></label>
+        <label>추천 이동<select id="fTrans">
+          <option value="">상관없음</option><option>자동차</option><option>KTX</option><option>비행기</option>
+        </select></label>
+        <label>다녀온 곳<select id="fVisited">
+          <option value="exclude">빼고 뽑기</option><option value="include">포함</option>
+        </select></label>
+      </div>
+      <button class="bigbtn" id="drawBtn">🎲 여행 카드 뽑기</button>
+    </div>
+    <div class="stage" id="stage"><div class="placeholder">여기에 뽑힌 카드가 나타나요</div></div>
+  </section>
+
+  <div class="reviewbar" id="reviewBar"><span id="reviewMsg"></span><span style="display:flex;gap:8px"><button class="btn" id="goReview">검토하러 가기</button><button class="btn primary" id="okAll">대기 카드 모두 넣기</button></span></div>
+  <div class="toolbar">
+    <div class="tabs" id="tabs"></div>
+    <div class="count" id="count"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="note">※ KTX 시간·운임은 오송역 출발 일반실 성인 기준(2026년 11월 코레일 시간표). 같은 노선은 시간표가 거의 고정이지만, 주말·명절과 시간표 개정 때 바뀔 수 있어요. 자동차 시간과 길은 청주·오송 출발, 막히지 않을 때 기준 대략치예요. 출발 전 내비게이션 실시간 경로를 꼭 확인하세요. ★ 추천 점수는 산을 좋아하는 2인 여행 기준으로 Claude가 매긴 점수예요(수정 가능). 📷 사진 보기는 네이버 이미지 검색으로 연결돼요. 추천 이동은 역 이동·대기·현지 이동까지 넣은 총 시간으로 더 빠른 쪽을 골랐어요. KTX 예매는 <a href="https://www.letskorail.com" target="_blank" rel="noopener">코레일(letskorail.com)</a>에서 할 수 있어요.</p>
+  <div class="status" id="status"></div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="mTitle">새 카드 만들기</h3>
+    <div class="form" id="form">
+      <label>이모지<input id="iEmoji" maxlength="4" placeholder="🌊"></label>
+      <label>여행지 이름 *<input id="iName" placeholder="예: 강릉"></label>
+      <label class="full">지역<input id="iRegion" placeholder="예: 강원 강릉시"></label>
+      <label>추천 이동<select id="iBest"><option>자동차</option><option>KTX</option><option>비행기</option></select></label>
+      <label>자동차 시간<input id="iCar" placeholder="약 2시간 30분"></label>
+      <label>KTX (도착역·시간)<input id="iKtx" placeholder="강릉역 약 2시간"></label>
+      <label>KTX 1인 편도 운임(원)<input id="iFare" inputmode="numeric" placeholder="30000"></label>
+      <label>추천 점수 (별)<select id="iStars"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select></label>
+      <label>그림 종류<select id="iScene"><option value="mtn">산</option><option value="snowmtn">눈 덮인 산</option><option value="autumn">단풍 산</option><option value="duskmtn">노을 산</option><option value="forest">숲</option><option value="valley">계곡·폭포</option><option value="temple">사찰</option><option value="hanok">한옥 마을</option><option value="fortress">성곽</option><option value="sea">바다</option><option value="sunset">바다 노을</option><option value="island">섬</option><option value="city">도시 야경</option><option value="wetland">호수·습지</option><option value="field">들판·억새</option><option value="flower">꽃</option><option value="tea">차밭</option><option value="bamboo">대나무숲</option><option value="birch">자작나무숲</option><option value="cablecar">케이블카</option><option value="bridge">출렁다리</option><option value="museum">미술관</option><option value="market">시장</option><option value="cave">동굴</option><option value="ice">얼음 축제</option><option value="jeju">제주 오름</option></select></label>
+      <label>사진 검색어<input id="iPhoto" placeholder="예: 강릉 안목해변"></label>
+      <label class="full">자동차 길<input id="iCarRoute" placeholder="예: 중부고속도로 → 영동고속도로 → 강릉"></label>
+      <label class="full">열차 이용 방법<input id="iTrainRoute" placeholder="예: 강릉역 하차 → 버스 20분"></label>
+      <label class="full">이동수단 고른 이유<input id="iWhy" placeholder="예: KTX가 1시간 빨라요"></label>
+      <label>추천 기간<select id="iDur"><option>당일치기</option><option>1박 2일</option><option>2박 3일</option></select></label>
+      <label>카드 색<div class="colors" id="iColors"></div></label>
+      <label class="full">추천 시기 (월 선택)<div class="mpick" id="iMonths"></div></label>
+      <label class="full">꼭 보고·해볼 것<textarea id="iDo" placeholder="한 줄에 하나씩"></textarea></label>
+      <label class="full">먹어볼 것<input id="iEat" placeholder="예: 초당순두부, 장칼국수"></label>
+      <label class="full">메모<textarea id="iMemo" placeholder="예약 팁, 같이 갈 사람 등"></textarea></label>
+    </div>
+    <div class="err" id="mErr"></div>
+    <div class="foot">
+      <button class="btn danger" id="mDelete" style="margin-right:auto">삭제</button>
+      <button class="btn" id="mCancel">취소</button>
+      <button class="btn primary" id="mSave">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="confirmBg">
+  <div class="modal" style="max-width:380px">
+    <h3 id="cTitle">이 카드를 삭제할까요?</h3>
+    <p style="margin:0;color:var(--sub);font-size:14px">삭제한 카드는 되돌릴 수 없어요.</p>
+    <div class="foot"><button class="btn" id="cNo">취소</button><button class="btn primary" id="cYes">삭제</button></div>
+  </div>
+</div>
+
+<script type="application/json" id="state">{"cards": [{"id": "h01", "emoji": "🏯", "name": "청주 상당산성", "region": "충북 청주시", "dur": "당일치기", "months": [1, 2, 3, 4, 5, 9, 10, 11, 12], "color": "#5b7f3a", "best": "자동차", "why": "집에서 가까워 차로 바로 가는 게 가장 빨라요.", "car": "약 30분", "ktx": "", "fare": 0, "do": ["상당산성 성곽 한 바퀴 (가벼운 산행 코스)", "산성마을 한옥 골목", "성곽 위 청주 시내 야경"], "eat": "산성마을 청국장·두부 요리", "memo": "", "visited": false, "tags": ["청주"], "review": "ok", "carRoute": "시내에서 상당로 → 산성도로(상당산성 방향)", "trainRoute": "", "photo": "청주 상당산성", "stars": 4, "scene": "fortress", "mark": "sangdang"}, {"id": "h02", "emoji": "🎨", "name": "청주 수암골 + 육거리시장", "region": "충북 청주시", "dur": "당일치기", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "color": "#c0653a", "best": "자동차", "why": "집에서 가까워 차로 바로 가는 게 가장 빨라요.", "car": "약 30분", "ktx": "", "fare": 0, "do": ["수암골 벽화마을·전망 카페", "성안길 산책", "육거리종합시장 장보기"], "eat": "육거리시장 순대·전, 청주 삼겹살거리", "memo": "", "visited": false, "tags": ["청주"], "review": "ok", "carRoute": "시내 일반도로 (수암골은 골목이 좁아 아래쪽 주차장 이용)", "trainRoute": "", "photo": "청주 수암골", "stars": 3, "scene": "market", "mark": "suamgol"}, {"id": "h03", "emoji": "🖼️", "name": "국립현대미술관 청주 + 직지", "region": "충북 청주시", "dur": "당일치기", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "color": "#4a6fa5", "best": "자동차", "why": "집에서 가까워 차로 바로 가는 게 가장 빨라요.", "car": "약 25분", "ktx": "", "fare": 0, "do": ["국립현대미술관 청주 (옛 연초제조창을 고친 수장형 미술관)", "문화제조창", "청주고인쇄박물관·흥덕사지 (직지)"], "eat": "문화제조창 주변 카페", "memo": "미술관·박물관은 월요일 휴관이 많아요. 방문 전 확인", "visited": false, "tags": ["청주"], "review": "ok", "carRoute": "시내 일반도로 → 문화제조창 주차장", "trainRoute": "", "photo": "국립현대미술관 청주", "stars": 3, "scene": "museum", "mark": "mmca"}, {"id": "h04", "emoji": "♨️", "name": "초정행궁 + 초정약수", "region": "충북 청주시", "dur": "당일치기", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "color": "#2f7f8a", "best": "자동차", "why": "집에서 가까워 차로 바로 가는 게 가장 빨라요.", "car": "약 35분", "ktx": "", "fare": 0, "do": ["초정행궁 (세종대왕이 머물던 행궁)", "초정약수 탄산 약수 맛보기", "족욕·온천"], "eat": "초정 약수 백숙", "memo": "", "visited": false, "tags": ["청주"], "review": "ok", "carRoute": "청주 시내 → 내수 방향 → 초정행궁", "trainRoute": "", "photo": "초정행궁", "stars": 3, "scene": "hanok", "mark": "chojeong"}, {"id": "h05", "emoji": "🌳", "name": "미동산수목원 + 옥화구곡", "region": "충북 청주시", "dur": "당일치기", "months": [4, 5, 6, 9, 10, 11], "color": "#3f7d4e", "best": "자동차", "why": "집에서 가까워 차로 바로 가는 게 가장 빨라요.", "car": "약 50분", "ktx": "", "fare": 0, "do": ["미동산수목원 숲길 산책 (가을 단풍)", "옥화구곡 계곡길", "옥화자연휴양림"], "eat": "미원 올갱이국", "memo": "", "visited": false, "tags": ["청주"], "review": "ok", "carRoute": "청주 시내 → 미원 방향 → 미동산수목원", "trainRoute": "", "photo": "미동산수목원", "stars": 3, "scene": "forest"}, {"id": "c1", "emoji": "🦢", "name": "순천만 + 벌교", "region": "전남 순천시·보성군", "dur": "1박 2일", "months": [10, 11, 12, 1, 2], "color": "#2f7a6b", "best": "KTX", "why": "역 이동·대기, 현지 이동까지 넣어도 차보다 빨라요. 벌교까지 둘러보려면 순천역 앞에서 렌터카를 빌리는 게 가장 빨라요.", "car": "약 3시간", "ktx": "순천역 약 1시간 45분~2시간", "fare": 27600, "do": ["순천만습지 갈대밭 산책", "흑두루미 탐조 (10월 중순~3월 월동)", "해 질 녘 가창오리 군무", "순천만국가정원", "선암사 (유네스코 산사)", "낙안읍성 민속마을"], "eat": "벌교 꼬막정식 (꼬막회무침·꼬막전·꼬막비빔밥)", "memo": "", "visited": false, "tags": ["한국관광100선", "필수 명소"], "review": "ok", "carRoute": "경부·호남고속도로지선 → 호남고속도로 → 완주JC 순천완주고속도로 → 순천", "trainRoute": "순천역 하차 → 순천만습지까지 버스·택시 약 20분. 벌교까지 가려면 순천역 앞 렌터카 추천", "photo": "순천만습지 갈대", "stars": 5, "scene": "wetland", "mark": "suncheon"}, {"id": "c2", "emoji": "🐟", "name": "제주", "region": "제주특별자치도", "dur": "2박 3일", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "color": "#e0883a", "best": "비행기", "why": "오송에서 청주공항이 가까워요. 제주 안에서는 렌터카가 편해요.", "car": "", "ktx": "", "fare": 0, "do": ["오름·해안도로 드라이브", "송악산·산방산", "겨울엔 모슬포항 대방어 (11월 최남단 방어축제)", "성산일출봉", "우도", "비자림", "제주올레길"], "eat": "대방어회 (11~2월), 고기국수, 흑돼지", "memo": "제주 화산섬과 용암동굴 유네스코 세계자연유산", "visited": false, "tags": ["한국관광100선", "필수 명소"], "review": "ok", "carRoute": "청주공항까지 차로 이동 (공항 주차장 이용)", "trainRoute": "청주공항 → 제주공항 → 렌터카로 이동", "photo": "제주 성산일출봉", "stars": 5, "scene": "jeju"}, {"id": "c3", "emoji": "🦀", "name": "포항 구룡포 + 영덕", "region": "경북 포항시·영덕군", "dur": "1박 2일", "months": [11, 12, 1, 2, 3], "color": "#3b6fb6", "best": "KTX", "why": "역 이동·대기까지 넣어도 차보다 빨라요. 구룡포·영덕은 포항역에서 멀어서 역 앞 렌터카를 추천해요.", "car": "약 3시간", "ktx": "포항역 약 1시간 40분", "fare": 34600, "do": ["구룡포 과메기 덕장 구경", "구룡포과메기문화관 (11~12월 주말 오후 2시 무료 시식)", "호미곶 일출", "영덕 강구항", "포항 스페이스워크"], "eat": "과메기, 영덕 대게", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "ok", "carRoute": "당진영덕고속도로 (청주JC → 상주 → 영덕IC) → 영덕 강구항 → 포항 구룡포", "trainRoute": "포항역 하차 → 역 앞 렌터카로 구룡포 약 40분, 영덕 약 50분", "photo": "구룡포 과메기 덕장", "stars": 4, "scene": "sea", "mark": "guryongpo"}, {"id": "c4", "emoji": "🌅", "name": "서산 천수만 + 간월암", "region": "충남 서산시", "dur": "당일치기", "months": [11, 12, 1, 2], "color": "#7a5ca8", "best": "자동차", "why": "KTX 노선이 없어요. 가까워서 차로 당일치기 하기 좋아요.", "car": "약 1시간 30분", "ktx": "", "fare": 0, "do": ["천수만 철새 군무 (해 질 녘)", "서산버드랜드", "간월암 물때 맞춰 건너기 + 일몰"], "eat": "굴밥, 어리굴젓", "memo": "간월암은 만조 때 길이 잠겨요. 물때표 확인", "visited": false, "tags": [], "review": "ok", "carRoute": "당진영덕고속도로 서쪽 방향 → 당진JC 서해안고속도로 남하 → 서산IC → 간월도", "trainRoute": "", "photo": "서산 간월암", "stars": 3, "scene": "sunset", "mark": "ganwol"}, {"id": "c5", "emoji": "🦪", "name": "통영 + 거제", "region": "경남 통영시·거제시", "dur": "1박 2일", "months": [11, 12, 1, 2, 3, 4, 5], "color": "#2b8bb0", "best": "자동차", "why": "KTX 노선이 없고, 섬과 해안 명소가 흩어져 있어요.", "car": "약 3시간", "ktx": "", "fare": 0, "do": ["통영 케이블카·동피랑 벽화마을", "거제 바람의 언덕", "겨울 굴구이", "통영 디피랑 (야간 산책)", "거제식물원", "거제 외도 보타니아", "소매물도 등대섬"], "eat": "굴구이, 충무김밥, 꿀빵", "memo": "한려해상국립공원", "visited": false, "tags": ["국립공원", "한국관광100선", "필수 명소"], "review": "ok", "carRoute": "경부고속도로 → 비룡JC 대전통영고속도로 → 통영IC (거제는 신거제대교 건너서)", "trainRoute": "", "photo": "통영 동피랑", "stars": 4, "scene": "island", "mark": "tongyeong"}, {"id": "c6", "emoji": "🌉", "name": "부산", "region": "부산광역시", "dur": "1박 2일", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "color": "#d0485f", "best": "KTX", "why": "KTX가 차보다 1시간 넘게 빠르고, 부산 시내는 주차와 교통 체증이 심해요.", "car": "약 3시간 30분", "ktx": "부산역 약 1시간 50분", "fare": 42200, "do": ["광안리 광안대교 야경", "해운대·동백섬 산책", "흰여울문화마을", "감천문화마을", "해동용궁사", "태종대", "해운대 블루라인파크(그린레일웨이)"], "eat": "돼지국밥, 밀면, 어묵", "memo": "", "visited": false, "tags": ["한국관광100선", "필수 명소"], "review": "ok", "carRoute": "경부고속도로 남하 → 부산 (시내 정체 심함)", "trainRoute": "부산역 하차 → 해운대·광안리는 지하철·버스로 약 40~50분, 감천·흰여울은 버스·택시", "photo": "부산 광안대교 야경", "stars": 4, "scene": "city"}, {"id": "c7", "emoji": "☕", "name": "강릉", "region": "강원 강릉시", "dur": "1박 2일", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "color": "#3a8f8a", "best": "자동차", "why": "오송에서 강릉 가는 KTX 직통이 없어 서울을 거쳐야 해요. 차가 더 빨라요.", "car": "약 3시간", "ktx": "", "fare": 0, "do": ["안목해변 커피거리", "경포호·경포해변", "정동진 일출", "정동심곡 바다부채길"], "eat": "초당순두부, 장칼국수", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "ok", "carRoute": "중부고속도로 → 대소JC 평택제천고속도로 → 제천JC 중앙고속도로 → 만종JC 영동고속도로 → 강릉", "trainRoute": "오송에서 바로 가는 KTX 없음 (서울에서 강릉선 KTX 환승 필요)", "photo": "강릉 안목해변", "stars": 4, "scene": "sea", "mark": "gangneung"}, {"id": "c8", "emoji": "🏯", "name": "전주 한옥마을", "region": "전북 전주시", "dur": "당일치기", "months": [3, 4, 5, 9, 10, 11], "color": "#a86b3c", "best": "자동차", "why": "가까워서 차로 바로 가는 게 가장 간편해요.", "car": "약 1시간 20분", "ktx": "", "fare": 0, "do": ["한옥마을 골목 산책", "경기전·전동성당", "남부시장 야시장 (주말)", "완주 오성한옥마을"], "eat": "전주비빔밥, 콩나물국밥", "memo": "", "visited": false, "tags": ["한국관광100선", "필수 명소"], "review": "ok", "carRoute": "경부고속도로 → 회덕JC 호남고속도로지선 → 호남고속도로 → 전주IC", "trainRoute": "", "photo": "전주 한옥마을", "stars": 4, "scene": "hanok", "mark": "jeonju"}, {"id": "c9", "emoji": "🏛️", "name": "경주", "region": "경북 경주시", "dur": "1박 2일", "months": [3, 4, 5, 9, 10, 11], "color": "#b9893a", "best": "KTX", "why": "KTX가 차보다 1시간 이상 빨라요. 역이 시내에서 떨어져 있어 역에서는 버스·택시로 이동해요.", "car": "약 2시간 30분", "ktx": "경주역 약 1시간 20분", "fare": 30700, "do": ["불국사·석굴암", "동궁과 월지 야경", "황리단길", "봄엔 보문호 벚꽃", "양동마을 (유네스코)", "대릉원·첨성대"], "eat": "쌈밥, 황남빵", "memo": "불국사·석굴암·경주역사유적지구 유네스코 세계유산", "visited": false, "tags": ["국립공원", "한국관광100선", "필수 명소"], "review": "ok", "carRoute": "경부고속도로 남하 → 경주IC", "trainRoute": "경주역 하차 → 시내(황리단길·대릉원)까지 버스·택시 약 20~30분, 불국사까지 버스 약 40분", "photo": "경주 동궁과 월지 야경", "stars": 5, "scene": "temple", "mark": "gyeongju"}, {"id": "c10", "emoji": "🪂", "name": "단양", "region": "충북 단양군", "dur": "당일치기", "months": [4, 5, 6, 9, 10, 11], "color": "#4f8a3c", "best": "자동차", "why": "KTX 노선이 없어요. 가까워서 차로 당일치기 하기 좋아요.", "car": "약 1시간 30분", "ktx": "", "fare": 0, "do": ["도담삼봉", "만천하스카이워크", "패러글라이딩", "구담봉 유람선", "단양강 잔도"], "eat": "마늘떡갈비, 쏘가리매운탕", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "ok", "carRoute": "중부고속도로 → 평택제천고속도로 → 제천JC 중앙고속도로 → 단양IC", "trainRoute": "", "photo": "단양 도담삼봉", "stars": 4, "scene": "valley", "mark": "dodam"}, {"id": "c11", "emoji": "🌃", "name": "여수", "region": "전남 여수시", "dur": "1박 2일", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "color": "#3d58a8", "best": "KTX", "why": "여수EXPO역이 오동도·시내와 가깝고, 밤바다·낭만포차를 즐기려면 운전 안 하는 게 편해요.", "car": "약 3시간", "ktx": "여수EXPO역 약 2시간 15분", "fare": 30800, "do": ["여수 밤바다·낭만포차", "해상케이블카", "오동도", "향일암 일출"], "eat": "게장백반, 돌산갓김치, 굴구이", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "ok", "carRoute": "호남고속도로 → 완주JC 순천완주고속도로 → 순천 → 여수", "trainRoute": "여수EXPO역 하차 → 오동도는 걸어서 약 15분, 이순신광장·낭만포차는 택시 약 10분", "photo": "여수 밤바다 낭만포차", "stars": 4, "scene": "city", "mark": "yeosu"}, {"id": "c12", "emoji": "🍂", "name": "속리산 법주사", "region": "충북 보은군", "dur": "당일치기", "months": [4, 5, 10, 11], "color": "#c0653a", "best": "자동차", "why": "KTX 노선이 없고, 오송에서 가까워 가볍게 다녀오기 좋아요.", "car": "약 1시간", "ktx": "", "fare": 0, "do": ["법주사 팔상전", "세조길 산책", "가을 단풍 (10월 말 절정)", "속리산테마파크 모노레일"], "eat": "산채비빔밥, 대추", "memo": "법주사 유네스코 산사", "visited": false, "tags": ["국립공원", "한국관광100선", "필수 명소"], "review": "ok", "carRoute": "당진영덕고속도로 → 속리산IC → 법주사", "trainRoute": "", "photo": "속리산 법주사 팔상전", "stars": 4, "scene": "temple", "mark": "palsang"}, {"id": "n01", "emoji": "🏔️", "name": "지리산", "region": "전남 구례·경남 산청·전북 남원", "dur": "1박 2일", "months": [4, 5, 6, 9, 10, 11], "color": "#3f7d4e", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간 30분", "ktx": "", "fare": 0, "do": ["노고단 (성삼재까지 차로 올라가 비교적 쉽게 오름)", "천왕봉 (중산리 코스, 1박 산행)", "화엄사·뱀사골 계곡"], "eat": "산채비빔밥, 흑돼지", "memo": "노고단 정상부 등 일부 구간은 탐방예약이 필요할 수 있어요. 국립공원공단 예약시스템 확인", "visited": false, "tags": ["국립공원"], "review": "ok", "carRoute": "노고단: 호남고속도로 → 순천완주고속도로 구례화엄사IC → 성삼재 / 천왕봉: 대전통영고속도로 단성IC → 중산리", "trainRoute": "", "photo": "지리산 노고단", "stars": 5, "scene": "mtn", "mark": "cloudsea"}, {"id": "n02", "emoji": "⛰️", "name": "계룡산", "region": "충남 공주시·계룡시, 대전", "dur": "당일치기", "months": [3, 4, 5, 9, 10, 11], "color": "#5b7f3a", "best": "자동차", "why": "가까워서 차로 바로 가는 게 가장 빨라요.", "car": "약 50분", "ktx": "", "fare": 0, "do": ["동학사~관음봉 코스", "갑사 (가을 단풍)", "남매탑"], "eat": "동학사 입구 산채정식, 파전", "memo": "", "visited": false, "tags": ["국립공원"], "review": "ok", "carRoute": "세종 경유 일반도로 또는 호남고속도로지선 유성IC → 동학사", "trainRoute": "", "photo": "계룡산 동학사", "stars": 4, "scene": "mtn", "mark": "nammae"}, {"id": "n03", "emoji": "🗻", "name": "설악산", "region": "강원 속초시·인제군·양양군", "dur": "1박 2일", "months": [1, 2, 5, 6, 9, 10, 11, 12], "color": "#2f6f62", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 3시간 30분", "ktx": "", "fare": 0, "do": ["권금성 케이블카", "울산바위", "비선대·금강굴", "대청봉 (본격 산행)", "속초관광수산시장"], "eat": "속초 물회, 오징어순대, 닭강정", "memo": "", "visited": false, "tags": ["국립공원", "한국관광100선", "필수 명소"], "review": "ok", "carRoute": "중부 → 평택제천 → 중앙고속도로 → 춘천JC 서울양양고속도로 → 양양 → 설악산 소공원", "trainRoute": "", "photo": "설악산 울산바위", "stars": 5, "scene": "snowmtn", "mark": "ulsan"}, {"id": "n04", "emoji": "🌋", "name": "한라산", "region": "제주특별자치도", "dur": "2박 3일", "months": [1, 2, 5, 6, 10, 11, 12], "color": "#7a6a3a", "best": "비행기", "why": "청주공항에서 비행기가 가장 빨라요.", "car": "", "ktx": "", "fare": 0, "do": ["성판악·관음사 코스 정상(백록담)", "영실 코스 (윗세오름, 비교적 쉬움)", "겨울 설경·상고대"], "eat": "고기국수, 몸국", "memo": "성판악·관음사 정상 코스는 탐방예약제예요. 미리 예약 필수", "visited": false, "tags": ["국립공원", "한국관광100선", "필수 명소"], "review": "ok", "carRoute": "청주공항까지 차로 이동", "trainRoute": "청주공항 → 제주공항 → 성판악·영실 입구까지 버스·택시 약 40분~1시간", "photo": "한라산 백록담", "stars": 5, "scene": "snowmtn", "mark": "crater"}, {"id": "n05", "emoji": "🍁", "name": "내장산", "region": "전북 정읍시·전남 장성군", "dur": "당일치기", "months": [4, 5, 10, 11], "color": "#4a6fa5", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 1시간 40분", "ktx": "", "fare": 0, "do": ["내장사 단풍터널", "우화정", "백양사 (백암산 지구)"], "eat": "정읍 쌍화차, 산채정식", "memo": "", "visited": false, "tags": ["국립공원", "한국관광100선"], "review": "ok", "carRoute": "경부 → 호남고속도로지선 → 호남고속도로 → 내장산IC", "trainRoute": "", "photo": "내장산 단풍터널", "stars": 5, "scene": "autumn", "mark": "uhwa"}, {"id": "n06", "emoji": "📜", "name": "가야산", "region": "경남 합천군·경북 성주군", "dur": "1박 2일", "months": [4, 5, 9, 10, 11], "color": "#8a5a3c", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간", "ktx": "", "fare": 0, "do": ["해인사 팔만대장경 (장경판전)", "소리길 계곡 트레킹", "상왕봉 산행"], "eat": "산채비빔밥, 합천 돼지국밥", "memo": "해인사 장경판전 유네스코 세계유산", "visited": false, "tags": ["국립공원", "필수 명소"], "review": "ok", "carRoute": "경부고속도로 → 김천JC 중부내륙고속도로 → 성주IC → 해인사", "trainRoute": "", "photo": "해인사 장경판전", "stars": 4, "scene": "autumn", "mark": "haein"}, {"id": "n07", "emoji": "❄️", "name": "덕유산", "region": "전북 무주군·경남 거창군", "dur": "당일치기", "months": [1, 2, 5, 6, 10, 12], "color": "#3d6f8f", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 1시간 40분", "ktx": "", "fare": 0, "do": ["무주 관광곤돌라로 설천봉 → 향적봉 (짧은 산행)", "겨울 상고대·눈꽃", "구천동 계곡", "무주 태권도원·반디랜드"], "eat": "어죽, 산채비빔밥", "memo": "겨울엔 아이젠 챙기기. 곤돌라는 주말 대기가 길어요", "visited": false, "tags": ["국립공원", "한국관광100선"], "review": "ok", "carRoute": "경부고속도로 → 비룡JC 대전통영고속도로 → 무주IC → 무주리조트(곤돌라)", "trainRoute": "", "photo": "덕유산 향적봉 상고대", "stars": 5, "scene": "snowmtn", "mark": "rime"}, {"id": "n08", "emoji": "🌲", "name": "오대산", "region": "강원 평창군·홍천군", "dur": "1박 2일", "months": [1, 2, 5, 6, 9, 10, 12], "color": "#6b5b95", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간 50분", "ktx": "", "fare": 0, "do": ["월정사 전나무숲길 (겨울 설경도 예쁨)", "상원사", "선재길 트레킹"], "eat": "산채정식, 황태구이", "memo": "", "visited": false, "tags": ["국립공원"], "review": "ok", "carRoute": "중부 → 평택제천 → 중앙 → 만종JC 영동고속도로 → 진부IC → 월정사", "trainRoute": "", "photo": "오대산 월정사 전나무숲", "stars": 5, "scene": "forest", "mark": "fir"}, {"id": "n09", "emoji": "🪨", "name": "주왕산", "region": "경북 청송군", "dur": "1박 2일", "months": [4, 5, 10, 11], "color": "#9a6b2f", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 3시간", "ktx": "", "fare": 0, "do": ["주산지 (물속 왕버들, 새벽 물안개)", "용추협곡·용추폭포", "대전사"], "eat": "청송 사과, 닭불고기", "memo": "", "visited": false, "tags": ["국립공원", "한국관광100선"], "review": "ok", "carRoute": "당진영덕고속도로 → 동청송·영양IC → 주왕산", "trainRoute": "", "photo": "주왕산 주산지", "stars": 5, "scene": "valley", "mark": "jusanji"}, {"id": "n10", "emoji": "🧗", "name": "북한산", "region": "서울·경기 고양시·양주시", "dur": "당일치기", "months": [4, 5, 9, 10, 11], "color": "#2e7d6b", "best": "자동차", "why": "서울역까지 KTX 후 지하철로 갈아타야 해서 차와 시간이 비슷하거나 차가 조금 빨라요.", "car": "약 2시간", "ktx": "", "fare": 0, "do": ["백운대 정상", "우이령길 (탐방예약)", "북한산성 계곡"], "eat": "구파발 두부요리", "memo": "", "visited": false, "tags": ["국립공원"], "review": "pending", "carRoute": "중부고속도로 → 수도권제1순환고속도로 → 송추IC 또는 통일로IC", "trainRoute": "서울역 하차 → 지하철 3호선 구파발역에서 버스로 북한산성 입구", "photo": "북한산 백운대", "stars": 4, "scene": "mtn", "mark": "bukhan"}, {"id": "n11", "emoji": "🦌", "name": "치악산", "region": "강원 원주시·횡성군", "dur": "당일치기", "months": [5, 6, 9, 10, 11], "color": "#b05a3c", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 1시간 50분", "ktx": "", "fare": 0, "do": ["구룡사~비로봉 (사다리병창길, 힘든 코스)", "구룡계곡"], "eat": "원주 추어탕, 횡성 한우", "memo": "", "visited": false, "tags": ["국립공원"], "review": "pending", "carRoute": "중부 → 평택제천 → 중앙고속도로 → 만종JC 영동고속도로 새말IC → 구룡사", "trainRoute": "", "photo": "치악산 구룡사", "stars": 4, "scene": "autumn", "mark": "chiak"}, {"id": "n12", "emoji": "🏞️", "name": "월악산", "region": "충북 제천시·충주시", "dur": "당일치기", "months": [4, 5, 9, 10, 11], "color": "#4f7a8a", "best": "자동차", "why": "가까워서 차로 바로 가는 게 가장 빨라요.", "car": "약 1시간 20분", "ktx": "", "fare": 0, "do": ["영봉 (충주호 전망)", "덕주사·덕주계곡", "송계계곡"], "eat": "제천 약채락, 충주 사과", "memo": "", "visited": false, "tags": ["국립공원"], "review": "ok", "carRoute": "중부 → 평택제천고속도로 → 충주 → 36번 국도·597번 지방도(송계계곡)", "trainRoute": "", "photo": "월악산 영봉", "stars": 4, "scene": "mtn", "mark": "yeongbong"}, {"id": "n13", "emoji": "🌬️", "name": "소백산", "region": "충북 단양군·경북 영주시", "dur": "당일치기", "months": [1, 2, 5, 6, 12], "color": "#3f7d4e", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 1시간 50분", "ktx": "", "fare": 0, "do": ["비로봉 (겨울 칼바람·설경)", "5월 말 철쭉 능선", "희방폭포", "영주 부석사 연계"], "eat": "단양 마늘정식, 영주 한우", "memo": "", "visited": false, "tags": ["국립공원"], "review": "ok", "carRoute": "중부 → 평택제천 → 제천JC 중앙고속도로 → 단양IC(천동) 또는 풍기IC(희방사)", "trainRoute": "", "photo": "소백산 비로봉 설경", "stars": 5, "scene": "snowmtn", "mark": "sobaek"}, {"id": "n14", "emoji": "🌉", "name": "월출산", "region": "전남 영암군·강진군", "dur": "1박 2일", "months": [3, 4, 5, 9, 10, 11], "color": "#5b7f3a", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간 50분", "ktx": "", "fare": 0, "do": ["구름다리", "천황봉", "도갑사"], "eat": "영암 갈낙탕, 짱뚱어탕", "memo": "", "visited": false, "tags": ["국립공원"], "review": "ok", "carRoute": "경부 → 호남고속도로 → 광주 → 나주 → 13번 국도 → 영암", "trainRoute": "", "photo": "월출산 구름다리", "stars": 4, "scene": "bridge", "mark": "wolchul"}, {"id": "n15", "emoji": "🏵️", "name": "무등산", "region": "광주광역시·전남 화순군", "dur": "당일치기", "months": [1, 2, 4, 5, 10, 11, 12], "color": "#2f6f62", "best": "자동차", "why": "광주송정역까지 KTX는 약 1시간이지만, 역에서 등산로까지 가는 시간을 더하면 차와 비슷해요. 등산 짐이 있으면 차가 편해요.", "car": "약 2시간 20분", "ktx": "광주송정역 약 1시간", "fare": 28200, "do": ["서석대·입석대 주상절리", "겨울 상고대", "증심사"], "eat": "광주 송정떡갈비, 보리밥", "memo": "", "visited": false, "tags": ["국립공원", "한국관광100선"], "review": "ok", "carRoute": "경부 → 호남고속도로 → 동광주IC → 증심사", "trainRoute": "광주송정역 하차 → 증심사 입구까지 지하철+버스 또는 택시 약 40분", "photo": "무등산 서석대", "stars": 4, "scene": "snowmtn", "mark": "seoseok"}, {"id": "n16", "emoji": "❄️", "name": "태백산", "region": "강원 태백시·경북 봉화군", "dur": "당일치기", "months": [1, 2, 6, 12], "color": "#7a6a3a", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간 50분", "ktx": "", "fare": 0, "do": ["유일사 코스 → 천제단 (겨울 눈꽃 명소)", "주목 군락", "1월 태백산 눈축제"], "eat": "태백 한우, 물닭갈비", "memo": "겨울 산행은 아이젠·방한 장비 필수", "visited": false, "tags": ["국립공원"], "review": "ok", "carRoute": "중부 → 평택제천 → 제천IC → 38번 국도(영월 경유) → 태백 유일사 주차장", "trainRoute": "", "photo": "태백산 눈꽃 천제단", "stars": 5, "scene": "snowmtn", "mark": "taebaek"}, {"id": "n17", "emoji": "🙏", "name": "팔공산", "region": "대구·경북 칠곡군·영천시", "dur": "당일치기", "months": [4, 5, 10, 11], "color": "#4a6fa5", "best": "자동차", "why": "동대구역 KTX 후 버스로 갈아타야 해서 차가 더 빨라요.", "car": "약 2시간", "ktx": "", "fare": 0, "do": ["갓바위", "동화사", "팔공산 케이블카", "대구 사유원·서문시장 야시장 연계"], "eat": "대구 납작만두, 막창", "memo": "", "visited": false, "tags": ["국립공원", "한국관광100선"], "review": "pending", "carRoute": "경부고속도로 → 북대구IC → 팔공산 순환도로", "trainRoute": "동대구역 하차 → 팔공산·갓바위행 버스 약 1시간", "photo": "팔공산 갓바위", "stars": 4, "scene": "temple", "mark": "gatbawi"}, {"id": "n18", "emoji": "🌅", "name": "태안 안면도", "region": "충남 태안군", "dur": "1박 2일", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "color": "#8a5a3c", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간", "ktx": "", "fare": 0, "do": ["꽃지해수욕장 할미·할아비바위 일몰", "신두리 해안사구", "안면도 자연휴양림"], "eat": "게국지, 꽃게탕, 대하", "memo": "태안해안국립공원", "visited": false, "tags": ["국립공원", "한국관광100선"], "review": "pending", "carRoute": "당진영덕고속도로 서쪽 → 당진JC 서해안고속도로 → 홍성IC → 안면도", "trainRoute": "", "photo": "꽃지해수욕장 할미할아비바위 일몰", "stars": 4, "scene": "sunset"}, {"id": "n19", "emoji": "🏝️", "name": "완도 청산도·보길도", "region": "전남 완도군", "dur": "2박 3일", "months": [3, 4, 5, 6, 9, 10], "color": "#3d6f8f", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요. 섬은 배로 들어가요.", "car": "약 3시간 40분 + 배", "ktx": "", "fare": 0, "do": ["청산도 슬로길 (봄 유채꽃)", "보길도 윤선도 원림(세연정)", "완도타워"], "eat": "전복, 해초비빔밥", "memo": "다도해해상국립공원. 배 시간표는 선사별로 확인", "visited": false, "tags": ["국립공원"], "review": "pending", "carRoute": "호남고속도로 → 광주 → 남해고속도로 → 강진 → 완도항 (내비에 '완도항' 검색) → 배", "trainRoute": "", "photo": "청산도 슬로길", "stars": 4, "scene": "island", "mark": "cheongsando"}, {"id": "n20", "emoji": "🪨", "name": "변산반도", "region": "전북 부안군", "dur": "당일치기", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "color": "#6b5b95", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 1시간 50분", "ktx": "", "fare": 0, "do": ["채석강 (해식절벽)", "내소사 전나무숲길", "직소폭포", "솔섬 일몰"], "eat": "바지락죽, 백합죽", "memo": "", "visited": false, "tags": ["국립공원", "한국관광100선"], "review": "ok", "carRoute": "당진영덕 → 공주JC 서천공주고속도로 → 서해안고속도로 부안IC → 30번 국도", "trainRoute": "", "photo": "변산 채석강", "stars": 4, "scene": "sunset", "mark": "chaeseok"}, {"id": "n21", "emoji": "💧", "name": "동해 무릉계곡", "region": "강원 동해시", "dur": "1박 2일", "months": [4, 5, 6, 7, 8, 9, 10, 11], "color": "#9a6b2f", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 3시간 20분", "ktx": "", "fare": 0, "do": ["무릉계곡·베틀바위 산성길", "무릉별유천지", "도째비골 스카이밸리·해랑전망대"], "eat": "동해 곰치국, 묵호항 회", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "ok", "carRoute": "영동고속도로 → 강릉JC 동해고속도로 남하 → 동해IC → 무릉계곡", "trainRoute": "", "photo": "동해 무릉계곡 베틀바위", "stars": 4, "scene": "valley", "mark": "mureung"}, {"id": "n22", "emoji": "🏛️", "name": "원주 뮤지엄산 + 소금산", "region": "강원 원주시", "dur": "당일치기", "months": [4, 5, 6, 9, 10, 11], "color": "#2e7d6b", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 1시간 40분", "ktx": "", "fare": 0, "do": ["뮤지엄산 (안도 다다오 건축)", "간현관광지 소금산 출렁다리·울렁다리"], "eat": "원주 추어탕", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "중부 → 평택제천 → 중앙고속도로 → 남원주IC → 뮤지엄산·간현관광지", "trainRoute": "", "photo": "원주 소금산 출렁다리", "stars": 3, "scene": "bridge", "mark": "museumsan"}, {"id": "n23", "emoji": "🌳", "name": "인제 원대리 자작나무숲", "region": "강원 인제군", "dur": "1박 2일", "months": [1, 2, 5, 6, 9, 10, 12], "color": "#b05a3c", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 3시간", "ktx": "", "fare": 0, "do": ["자작나무숲 트레킹 (겨울 설경 명소)", "내린천"], "eat": "인제 황태구이", "memo": "입산 통제 기간이 있으니 방문 전 개방일 확인", "visited": false, "tags": ["한국관광100선"], "review": "ok", "carRoute": "중부 → 평택제천 → 중앙 → 춘천JC 서울양양고속도로 → 인제IC → 원대리", "trainRoute": "", "photo": "인제 원대리 자작나무숲", "stars": 4, "scene": "birch"}, {"id": "n24", "emoji": "🌲", "name": "평창 발왕산 + 대관령", "region": "강원 평창군", "dur": "1박 2일", "months": [1, 2, 6, 7, 8, 9, 10, 12], "color": "#4f7a8a", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간 30분", "ktx": "", "fare": 0, "do": ["발왕산 케이블카·천년주목숲길", "스카이워크", "대관령 양떼목장"], "eat": "황태해장국, 메밀전병", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "ok", "carRoute": "중부 → 평택제천 → 중앙 → 만종JC 영동고속도로 → 대관령IC·진부IC", "trainRoute": "", "photo": "평창 발왕산 천년주목숲길", "stars": 4, "scene": "snowmtn", "mark": "balwang"}, {"id": "n25", "emoji": "🪨", "name": "철원 한탄강 주상절리길", "region": "강원 철원군", "dur": "당일치기", "months": [1, 2, 3, 4, 5, 9, 10, 11], "color": "#3f7d4e", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 3시간", "ktx": "", "fare": 0, "do": ["주상절리 잔도길", "고석정", "직탕폭포"], "eat": "철원 오대쌀 밥상, 막국수", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "중부고속도로 → 수도권제1순환 → 세종포천고속도로 북상 → 포천 → 철원", "trainRoute": "", "photo": "철원 한탄강 주상절리길", "stars": 3, "scene": "valley", "mark": "jusang"}, {"id": "n26", "emoji": "🍁", "name": "춘천 남이섬 + 가평", "region": "강원 춘천시·경기 가평군", "dur": "1박 2일", "months": [4, 5, 10, 11], "color": "#5b7f3a", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간 30분", "ktx": "", "fare": 0, "do": ["남이섬 메타세쿼이아길", "가평 아침고요수목원", "양평 두물머리", "춘천 삼악산 호수케이블카"], "eat": "춘천 닭갈비, 막국수", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "중부고속도로 북상 → 하남 → 서울양양고속도로 → 가평IC(남이섬)·춘천", "trainRoute": "", "photo": "남이섬 메타세쿼이아길", "stars": 3, "scene": "forest", "mark": "namiseom"}, {"id": "n27", "emoji": "🏡", "name": "청주 청남대", "region": "충북 청주시", "dur": "당일치기", "months": [4, 5, 9, 10, 11], "color": "#2f6f62", "best": "자동차", "why": "가까워서 차로 바로 가는 게 가장 빨라요.", "car": "약 40분", "ktx": "", "fare": 0, "do": ["대통령 별장 산책로", "대청호 풍경"], "eat": "청주 삼겹살거리", "memo": "", "visited": false, "tags": ["한국관광100선", "청주"], "review": "ok", "carRoute": "청주 시내 → 문의 방향 → 청남대 (입장 시간 확인)", "trainRoute": "", "photo": "청남대", "stars": 3, "scene": "wetland", "mark": "cheongnam"}, {"id": "n28", "emoji": "👑", "name": "공주 + 부여 백제", "region": "충남 공주시·부여군", "dur": "당일치기", "months": [3, 4, 5, 7, 9, 10, 11], "color": "#7a6a3a", "best": "자동차", "why": "가까워서 차로 바로 가는 게 가장 빨라요.", "car": "약 50분", "ktx": "", "fare": 0, "do": ["공주 공산성", "무령왕릉과 왕릉원", "부여 궁남지 (여름 연꽃)", "부소산성·관북리유적", "공주 마곡사 (유네스코 산사)"], "eat": "공주 알밤, 부여 연잎밥", "memo": "백제역사유적지구 유네스코 세계유산", "visited": false, "tags": ["한국관광100선", "필수 명소"], "review": "pending", "carRoute": "당진영덕고속도로 서쪽 → 공주 / 부여는 공주JC 서천공주고속도로 → 부여IC", "trainRoute": "", "photo": "공주 공산성", "stars": 3, "scene": "fortress", "mark": "gongsan"}, {"id": "n29", "emoji": "🚡", "name": "제천 청풍호", "region": "충북 제천시", "dur": "당일치기", "months": [4, 5, 6, 9, 10, 11], "color": "#4a6fa5", "best": "자동차", "why": "가까워서 차로 바로 가는 게 가장 빨라요.", "car": "약 1시간 20분", "ktx": "", "fare": 0, "do": ["청풍호반케이블카 (비봉산)", "청풍문화재단지", "의림지"], "eat": "제천 약채락", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "중부 → 평택제천고속도로 → 제천IC·남제천IC → 청풍호", "trainRoute": "", "photo": "청풍호반케이블카", "stars": 3, "scene": "cablecar"}, {"id": "n30", "emoji": "🌉", "name": "예산 예당호 + 서산 해미읍성", "region": "충남 예산군·서산시", "dur": "당일치기", "months": [3, 4, 5, 9, 10, 11], "color": "#8a5a3c", "best": "자동차", "why": "가까워서 차로 바로 가는 게 가장 빨라요.", "car": "약 1시간 20분", "ktx": "", "fare": 0, "do": ["예당호 출렁다리·모노레일", "해미읍성", "수덕사"], "eat": "예산 소머리국밥, 어죽", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "당진영덕고속도로 서쪽 → 예산수덕사IC(예당호·수덕사) → 서산 해미IC", "trainRoute": "", "photo": "예당호 출렁다리", "stars": 3, "scene": "bridge", "mark": "yedang"}, {"id": "n31", "emoji": "🌲", "name": "대전 장태산자연휴양림", "region": "대전 서구", "dur": "당일치기", "months": [4, 5, 6, 10, 11], "color": "#3d6f8f", "best": "자동차", "why": "가까워서 차로 바로 가는 게 가장 빨라요.", "car": "약 50분", "ktx": "", "fare": 0, "do": ["메타세쿼이아 숲", "스카이웨이·출렁다리"], "eat": "대전 칼국수, 두부두루치기", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "경부 → 호남고속도로지선 서대전IC → 장태산", "trainRoute": "", "photo": "장태산자연휴양림 메타세쿼이아", "stars": 3, "scene": "forest", "mark": "jangtae"}, {"id": "n32", "emoji": "🌿", "name": "세종 국립세종수목원", "region": "세종특별자치시", "dur": "당일치기", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "color": "#6b5b95", "best": "자동차", "why": "가까워서 차로 바로 가는 게 가장 빨라요.", "car": "약 30분", "ktx": "", "fare": 0, "do": ["사계절전시온실", "한국전통정원"], "eat": "세종호수공원 주변 맛집", "memo": "월요일 휴관", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "오송 → 세종 일반도로 (약 30분)", "trainRoute": "", "photo": "국립세종수목원", "stars": 2, "scene": "flower", "mark": "sejong"}, {"id": "n33", "emoji": "🇰🇷", "name": "아산 현충사 + 천안 독립기념관", "region": "충남 아산시·천안시", "dur": "당일치기", "months": [4, 5, 9, 10, 11], "color": "#9a6b2f", "best": "자동차", "why": "가까워서 차로 바로 가는 게 가장 빨라요.", "car": "약 40분", "ktx": "", "fare": 0, "do": ["현충사 은행나무길 (가을)", "독립기념관 단풍나무 숲길", "외암민속마을"], "eat": "천안 호두과자, 병천순대", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "오송 → 1번 국도 또는 경부고속도로 천안IC → 독립기념관 → 아산", "trainRoute": "", "photo": "아산 현충사 은행나무길", "stars": 3, "scene": "autumn", "mark": "dongnip"}, {"id": "n34", "emoji": "🎭", "name": "안동 하회마을", "region": "경북 안동시", "dur": "1박 2일", "months": [4, 5, 9, 10, 11], "color": "#2e7d6b", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간 20분", "ktx": "", "fare": 0, "do": ["하회마을·부용대", "병산서원", "월영교 야경", "봉정사 (유네스코 산사)"], "eat": "안동찜닭, 간고등어, 헛제삿밥", "memo": "하회마을 유네스코 세계유산", "visited": false, "tags": ["한국관광100선", "필수 명소"], "review": "ok", "carRoute": "당진영덕고속도로 → 북의성JC 중앙고속도로 → 서안동IC → 하회마을", "trainRoute": "", "photo": "안동 하회마을 부용대", "stars": 4, "scene": "hanok", "mark": "hahoe"}, {"id": "n35", "emoji": "🐯", "name": "봉화 국립백두대간수목원", "region": "경북 봉화군", "dur": "1박 2일", "months": [4, 5, 6, 9, 10], "color": "#b05a3c", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간 40분", "ktx": "", "fare": 0, "do": ["호랑이숲", "고산식물원", "분천 산타마을 연계 (겨울)"], "eat": "봉화 송이, 한우", "memo": "월요일 휴관, 겨울 운영시간 확인", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "중부 → 평택제천 → 중앙고속도로 → 영주IC → 36번 국도 → 봉화 춘양", "trainRoute": "", "photo": "국립백두대간수목원 호랑이숲", "stars": 3, "scene": "forest", "mark": "baekdu"}, {"id": "n36", "emoji": "🌸", "name": "하동 화개장터 + 쌍계사", "region": "경남 하동군", "dur": "1박 2일", "months": [3, 4, 5, 10, 11], "color": "#4f7a8a", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간 40분", "ktx": "", "fare": 0, "do": ["화개장터", "쌍계사 십리벚꽃길 (4월 초)", "녹차밭"], "eat": "재첩국, 참게탕", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "경부 → 대전통영고속도로 → 진주JC 남해고속도로 → 하동IC → 화개", "trainRoute": "", "photo": "하동 쌍계사 십리벚꽃길", "stars": 3, "scene": "flower", "mark": "hadong"}, {"id": "n37", "emoji": "🇩🇪", "name": "남해 독일마을 + 사천", "region": "경남 남해군·사천시", "dur": "1박 2일", "months": [3, 4, 5, 6, 9, 10], "color": "#3f7d4e", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 3시간", "ktx": "", "fare": 0, "do": ["남해 독일마을", "사천바다케이블카", "사천 아라마루 아쿠아리움", "보리암"], "eat": "멸치쌈밥, 독일 소시지", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "경부 → 대전통영고속도로 → 진주JC 남해고속도로 → 사천IC → 삼천포대교 → 남해", "trainRoute": "", "photo": "남해 독일마을", "stars": 3, "scene": "island", "mark": "namhae"}, {"id": "n38", "emoji": "🏯", "name": "진주성 + 산청 동의보감촌", "region": "경남 진주시·산청군", "dur": "1박 2일", "months": [4, 5, 9, 10], "color": "#5b7f3a", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간 30분", "ktx": "", "fare": 0, "do": ["진주성 (10월 남강유등축제)", "산청 동의보감촌"], "eat": "진주냉면, 진주비빔밥", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "경부 → 대전통영고속도로 → 산청IC(동의보감촌) → 진주IC", "trainRoute": "", "photo": "진주성 촉석루", "stars": 3, "scene": "fortress", "mark": "jinju"}, {"id": "n39", "emoji": "⛰️", "name": "울산 영남알프스 + 대왕암", "region": "울산광역시", "dur": "1박 2일", "months": [3, 4, 5, 9, 10, 11], "color": "#2f6f62", "best": "자동차", "why": "영남알프스와 대왕암·태화강이 서로 떨어져 있어 여러 곳을 돌려면 차가 편해요. 산행만 한다면 KTX 울산역도 좋아요.", "car": "약 3시간", "ktx": "", "fare": 0, "do": ["영남알프스 (간월재 억새, 신불산)", "대왕암공원 출렁다리", "태화강 국가정원 십리대숲"], "eat": "언양 불고기", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "ok", "carRoute": "경부고속도로 남하 → 서울산IC → 언양(영남알프스) → 울산 시내·대왕암", "trainRoute": "KTX 울산역 하차 시 언양·영남알프스가 가까워요. 역 앞 렌터카로 대왕암까지 약 40분", "photo": "영남알프스 간월재 억새", "stars": 5, "scene": "field", "mark": "eoksae"}, {"id": "n40", "emoji": "🌾", "name": "창녕 우포늪", "region": "경남 창녕군", "dur": "당일치기", "months": [1, 2, 4, 5, 10, 11, 12], "color": "#7a6a3a", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간 20분", "ktx": "", "fare": 0, "do": ["우포늪 생태탐방 (새벽 물안개)", "겨울 철새"], "eat": "창녕 수구레국밥", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "경부 → 김천JC 중부내륙고속도로 남하 → 창녕IC → 우포늪", "trainRoute": "", "photo": "창녕 우포늪 물안개", "stars": 3, "scene": "wetland", "mark": "upo"}, {"id": "n41", "emoji": "🏯", "name": "양산 통도사", "region": "경남 양산시", "dur": "1박 2일", "months": [2, 3, 4, 5, 10, 11], "color": "#4a6fa5", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 3시간", "ktx": "", "fare": 0, "do": ["통도사", "통도사 홍매화 (2월 말~3월)"], "eat": "언양 불고기", "memo": "통도사 유네스코 산사", "visited": false, "tags": ["한국관광100선", "필수 명소"], "review": "pending", "carRoute": "경부고속도로 남하 → 통도사IC", "trainRoute": "", "photo": "양산 통도사", "stars": 3, "scene": "temple", "mark": "plum"}, {"id": "n42", "emoji": "⛴️", "name": "울릉도 + 독도", "region": "경북 울릉군", "dur": "2박 3일", "months": [4, 5, 6, 7, 8, 9, 10], "color": "#8a5a3c", "best": "KTX", "why": "포항역까지 KTX가 가장 빠르고, 포항에서 울릉도 가는 배를 타요.", "car": "", "ktx": "포항역 약 1시간 40분 + 배", "fare": 34600, "do": ["행남해안산책로", "나리분지", "독도 입도 (날씨에 따라)", "관음도"], "eat": "오징어내장탕, 홍합밥, 약소", "memo": "겨울엔 결항이 잦아요. 배 시간·운항 여부는 선사에서 확인", "visited": false, "tags": ["한국관광100선"], "review": "ok", "carRoute": "당진영덕고속도로 → 영덕 → 포항여객선터미널(또는 영일만항)", "trainRoute": "포항역 하차 → 여객선터미널까지 택시 → 울릉도행 배", "photo": "울릉도 행남해안산책로", "stars": 5, "scene": "island", "mark": "ulleung"}, {"id": "n43", "emoji": "🎋", "name": "담양 죽녹원 + 관방제림", "region": "전남 담양군", "dur": "당일치기", "months": [4, 5, 6, 7, 8, 9, 10, 11], "color": "#3d6f8f", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간 10분", "ktx": "", "fare": 0, "do": ["죽녹원 대나무숲", "관방제림", "메타세쿼이아 가로수길"], "eat": "떡갈비, 대통밥, 국수거리", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "경부 → 호남고속도로 → 고서JC 광주대구고속도로 → 담양IC", "trainRoute": "", "photo": "담양 죽녹원", "stars": 3, "scene": "bamboo"}, {"id": "n44", "emoji": "🚂", "name": "남원 광한루원 + 곡성 기차마을", "region": "전북 남원시·전남 곡성군", "dur": "당일치기", "months": [4, 5, 6, 9, 10], "color": "#6b5b95", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간", "ktx": "", "fare": 0, "do": ["광한루원", "남원관광단지", "곡성 섬진강기차마을 레일바이크"], "eat": "남원 추어탕", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "호남고속도로 → 완주JC 순천완주고속도로 → 남원IC → 곡성", "trainRoute": "", "photo": "남원 광한루원", "stars": 3, "scene": "hanok", "mark": "gwanghan"}, {"id": "n45", "emoji": "🍂", "name": "순창 강천산", "region": "전북 순창군", "dur": "당일치기", "months": [4, 5, 10, 11], "color": "#9a6b2f", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간", "ktx": "", "fare": 0, "do": ["맨발 산책로", "구장군폭포", "현수교"], "eat": "순창 고추장 한정식", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "ok", "carRoute": "호남고속도로 → 광주대구고속도로 순창IC → 강천산", "trainRoute": "", "photo": "순창 강천산", "stars": 4, "scene": "autumn", "mark": "gangcheon"}, {"id": "n46", "emoji": "⛰️", "name": "진안 마이산", "region": "전북 진안군", "dur": "당일치기", "months": [4, 5, 10, 11], "color": "#2e7d6b", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 1시간 40분", "ktx": "", "fare": 0, "do": ["탑사 돌탑", "말귀 모양 두 봉우리", "벚꽃길 (4월)"], "eat": "진안 애저찜, 흑돼지", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "ok", "carRoute": "경부 → 비룡JC 대전통영고속도로 → 장수JC 익산장수고속도로 → 진안IC", "trainRoute": "", "photo": "진안 마이산 탑사", "stars": 4, "scene": "mtn", "mark": "maisan"}, {"id": "n47", "emoji": "🌼", "name": "광양 매화마을", "region": "전남 광양시", "dur": "당일치기", "months": [3], "color": "#b05a3c", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간 40분", "ktx": "", "fare": 0, "do": ["다압 매화마을 (3월 매화축제)", "홍쌍리 청매실농원"], "eat": "광양 불고기", "memo": "3월 매화철에만 추천", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "호남 → 순천완주고속도로 → 순천 → 남해고속도로 → 진월IC → 다압 매화마을", "trainRoute": "", "photo": "광양 매화마을", "stars": 2, "scene": "flower", "mark": "gwangyang"}, {"id": "n48", "emoji": "🚠", "name": "목포", "region": "전남 목포시", "dur": "1박 2일", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "color": "#4f7a8a", "best": "KTX", "why": "목포역까지 KTX가 차보다 1시간 이상 빨라요. 역에서 시내 명소가 가까워요.", "car": "약 3시간", "ktx": "목포역 약 1시간 45분", "fare": 34500, "do": ["목포 해상케이블카", "목포근대역사관", "유달산", "신안 퍼플섬(반월도·박지도) 연계"], "eat": "세발낙지, 민어회, 홍어", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "당진영덕 → 서천공주 → 서해안고속도로 남하 → 목포IC", "trainRoute": "목포역 하차 → 근대역사관 걸어서 약 15분, 해상케이블카 택시 약 10분", "photo": "목포 해상케이블카", "stars": 3, "scene": "cablecar", "mark": "mokpo"}, {"id": "n49", "emoji": "🌲", "name": "장흥 편백숲 우드랜드", "region": "전남 장흥군", "dur": "1박 2일", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "color": "#3f7d4e", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 3시간", "ktx": "", "fare": 0, "do": ["편백숲 산림욕", "정남진 전망대"], "eat": "장흥 한우삼합 (키조개·표고)", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "호남고속도로 → 광주 → 남해고속도로 → 장흥 방면", "trainRoute": "", "photo": "장흥 편백숲 우드랜드", "stars": 3, "scene": "forest", "mark": "jangheung"}, {"id": "n50", "emoji": "💜", "name": "신안 퍼플섬", "region": "전남 신안군", "dur": "1박 2일", "months": [4, 5, 6, 9, 10], "color": "#5b7f3a", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 3시간 20분", "ktx": "", "fare": 0, "do": ["반월도·박지도 퍼플교", "보라색 마을 풍경"], "eat": "신안 낙지, 민어", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "서해안고속도로 → 목포 → 압해도·천사대교 → 안좌도 퍼플섬", "trainRoute": "", "photo": "신안 퍼플섬 퍼플교", "stars": 3, "scene": "island", "mark": "purple"}, {"id": "n51", "emoji": "🏯", "name": "수원화성", "region": "경기 수원시", "dur": "당일치기", "months": [3, 4, 5, 9, 10, 11], "color": "#2f6f62", "best": "자동차", "why": "가까워서 차로 바로 가는 게 가장 빨라요.", "car": "약 1시간 20분", "ktx": "", "fare": 0, "do": ["화성 성곽길", "화성행궁 야경", "플라잉수원 열기구"], "eat": "수원 왕갈비, 통닭거리", "memo": "유네스코 세계유산", "visited": false, "tags": ["한국관광100선", "필수 명소"], "review": "pending", "carRoute": "경부고속도로 북상 → 신갈JC 영동고속도로 → 동수원IC → 화성행궁", "trainRoute": "", "photo": "수원화성 화성행궁 야경", "stars": 3, "scene": "fortress", "mark": "hwaseong"}, {"id": "n52", "emoji": "🕊️", "name": "파주 임진각 + 헤이리", "region": "경기 파주시", "dur": "당일치기", "months": [4, 5, 9, 10, 11], "color": "#7a6a3a", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간 30분", "ktx": "", "fare": 0, "do": ["임진각·DMZ 생생누리", "헤이리 예술마을"], "eat": "파주 장단콩 두부", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "경부 → 수도권제1순환고속도로 → 자유로 → 임진각", "trainRoute": "", "photo": "파주 임진각", "stars": 2, "scene": "field", "mark": "paju"}, {"id": "n53", "emoji": "🌾", "name": "강화 교동도", "region": "인천 강화군", "dur": "당일치기", "months": [4, 5, 9, 10, 11], "color": "#4a6fa5", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간 40분", "ktx": "", "fare": 0, "do": ["대룡시장 (옛날 골목)", "화개산 전망대"], "eat": "강화 밴댕이, 순무김치", "memo": "", "visited": false, "tags": ["한국관광100선"], "review": "pending", "carRoute": "경부 → 수도권제1순환고속도로 → 김포 → 48번 국도 → 강화 → 교동대교", "trainRoute": "", "photo": "강화 교동도 대룡시장", "stars": 2, "scene": "market"}, {"id": "n54", "emoji": "🏯", "name": "서울 고궁 + 남산", "region": "서울특별시", "dur": "당일치기", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "color": "#8a5a3c", "best": "KTX", "why": "서울은 길이 막히고 주차가 어려워요. KTX와 지하철이 더 빨라요.", "car": "약 2시간", "ktx": "서울역 약 50분", "fare": 0, "do": ["경복궁·창덕궁 후원", "덕수궁 돌담길", "남산서울타워", "국립중앙박물관", "종묘 (유네스코)", "북촌 한옥마을"], "eat": "광장시장 빈대떡", "memo": "창덕궁·종묘 유네스코 세계유산", "visited": false, "tags": ["한국관광100선", "필수 명소"], "review": "pending", "carRoute": "경부고속도로 북상 (시내 정체·주차 어려움)", "trainRoute": "서울역 하차 → 경복궁역(3호선)까지 지하철 약 20분, 남산은 버스·택시", "photo": "경복궁", "stars": 3, "scene": "hanok", "mark": "seoul"}, {"id": "m01", "emoji": "🏯", "name": "영주 부석사 + 소수서원", "region": "경북 영주시", "dur": "당일치기", "months": [4, 5, 10, 11], "color": "#a5553a", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간", "ktx": "", "fare": 0, "do": ["부석사 무량수전·안양루 노을", "소수서원·선비촌", "무섬마을 외나무다리"], "eat": "영주 한우, 풍기 인삼", "memo": "부석사·소수서원 유네스코 세계유산", "visited": false, "tags": ["필수 명소"], "review": "ok", "carRoute": "중부 → 평택제천 → 중앙고속도로 → 풍기IC → 부석사·소수서원", "trainRoute": "", "photo": "영주 부석사 무량수전", "stars": 4, "scene": "duskmtn", "mark": "muryang"}, {"id": "m02", "emoji": "🌏", "name": "해남 땅끝 + 두륜산", "region": "전남 해남군·강진군", "dur": "1박 2일", "months": [3, 4, 5, 10, 11], "color": "#3b7a5a", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 3시간 20분", "ktx": "", "fare": 0, "do": ["땅끝마을·땅끝전망대", "대흥사 (유네스코 산사)", "두륜산 케이블카", "강진 다산초당"], "eat": "해남 닭코스요리, 강진 한정식", "memo": "", "visited": false, "tags": ["필수 명소"], "review": "ok", "carRoute": "서해안고속도로 남하 → 목포IC → 해남 → 대흥사·땅끝", "trainRoute": "", "photo": "해남 땅끝마을", "stars": 4, "scene": "sea", "mark": "ttangkkeut"}, {"id": "m03", "emoji": "🌾", "name": "고창 선운사 + 고인돌", "region": "전북 고창군", "dur": "당일치기", "months": [4, 5, 9, 10, 11], "color": "#5866a8", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 1시간 50분", "ktx": "", "fare": 0, "do": ["선운사 (봄 동백, 9월 꽃무릇, 가을 단풍)", "고창 고인돌 유적 (유네스코)", "청보리밭 (4~5월)"], "eat": "풍천장어, 복분자", "memo": "고창 고인돌·갯벌 유네스코 세계유산", "visited": false, "tags": ["필수 명소"], "review": "ok", "carRoute": "당진영덕 → 서천공주고속도로 → 서해안고속도로 선운산IC → 선운사", "trainRoute": "", "photo": "고창 선운사", "stars": 4, "scene": "temple", "mark": "kkotmu"}, {"id": "m04", "emoji": "🚶", "name": "문경새재", "region": "경북 문경시", "dur": "당일치기", "months": [4, 5, 6, 9, 10, 11], "color": "#8a6d2f", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 1시간 30분", "ktx": "", "fare": 0, "do": ["새재 옛길 (제1~3관문 맨발 걷기)", "문경새재 오픈세트장", "문경 단산 모노레일"], "eat": "문경 약돌돼지, 오미자", "memo": "", "visited": false, "tags": ["필수 명소"], "review": "ok", "carRoute": "당진영덕고속도로 → 낙동JC 중부내륙고속도로 북상 → 문경새재IC", "trainRoute": "", "photo": "문경새재 제1관문", "stars": 4, "scene": "fortress", "mark": "mungyeong"}, {"id": "m05", "emoji": "🚃", "name": "정선", "region": "강원 정선군", "dur": "1박 2일", "months": [5, 6, 7, 8, 9, 10], "color": "#2f7f8a", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간 40분", "ktx": "", "fare": 0, "do": ["정선 레일바이크", "정선아리랑시장 (5일장)", "가리왕산 케이블카", "병방치 스카이워크"], "eat": "곤드레밥, 콧등치기국수", "memo": "", "visited": false, "tags": ["필수 명소"], "review": "ok", "carRoute": "중부 → 평택제천 → 제천IC → 38번 국도(영월 경유) → 정선", "trainRoute": "", "photo": "정선 레일바이크", "stars": 4, "scene": "mtn", "mark": "jeongseon"}, {"id": "m06", "emoji": "🗺️", "name": "영월", "region": "강원 영월군", "dur": "당일치기", "months": [4, 5, 6, 9, 10, 11], "color": "#7c4f8f", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간", "ktx": "", "fare": 0, "do": ["한반도지형", "청령포 (단종 유배지)", "동강 래프팅 (여름)", "별마로천문대"], "eat": "영월 다슬기해장국, 메밀전병", "memo": "", "visited": false, "tags": ["필수 명소"], "review": "ok", "carRoute": "중부 → 평택제천 → 제천IC → 38번 국도 → 영월", "trainRoute": "", "photo": "영월 한반도지형", "stars": 4, "scene": "valley", "mark": "hanbando"}, {"id": "m07", "emoji": "🦇", "name": "삼척", "region": "강원 삼척시", "dur": "1박 2일", "months": [5, 6, 7, 8, 9, 10], "color": "#b46a2a", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 3시간 20분", "ktx": "", "fare": 0, "do": ["환선굴·대금굴", "삼척 해상케이블카", "장호항 (한국의 나폴리)"], "eat": "곰치국, 삼척 대게", "memo": "", "visited": false, "tags": ["필수 명소"], "review": "pending", "carRoute": "영동고속도로 → 강릉JC 동해고속도로 남하 → 삼척IC", "trainRoute": "", "photo": "삼척 해상케이블카", "stars": 3, "scene": "cave"}, {"id": "m08", "emoji": "🏄", "name": "양양 낙산사 + 서피비치", "region": "강원 양양군", "dur": "1박 2일", "months": [5, 6, 7, 8, 9, 10], "color": "#3f6e4a", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 3시간", "ktx": "", "fare": 0, "do": ["낙산사 홍련암", "하조대", "서피비치 (서핑)"], "eat": "송이버섯 (가을), 섭국", "memo": "", "visited": false, "tags": ["필수 명소"], "review": "pending", "carRoute": "중부 → 평택제천 → 중앙 → 춘천JC 서울양양고속도로 → 양양IC", "trainRoute": "", "photo": "양양 낙산사 홍련암", "stars": 3, "scene": "sea", "mark": "naksan"}, {"id": "m09", "emoji": "🕊️", "name": "고성 화진포 + 통일전망대", "region": "강원 고성군", "dur": "1박 2일", "months": [5, 6, 7, 8, 9, 10], "color": "#a5553a", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 3시간 50분", "ktx": "", "fare": 0, "do": ["통일전망대·DMZ박물관", "화진포 호수·김일성 별장", "송지호 철새"], "eat": "고성 물회, 도치알탕", "memo": "", "visited": false, "tags": ["필수 명소"], "review": "pending", "carRoute": "서울양양고속도로 → 양양JC 동해고속도로 북상 → 속초 → 7번 국도 → 고성", "trainRoute": "", "photo": "고성 화진포", "stars": 3, "scene": "sea", "mark": "goseong"}, {"id": "m10", "emoji": "🏖️", "name": "보령 대천해수욕장", "region": "충남 보령시", "dur": "당일치기", "months": [5, 6, 7, 8, 9, 10], "color": "#3b7a5a", "best": "자동차", "why": "가까워서 차로 바로 가는 게 가장 빨라요.", "car": "약 1시간 30분", "ktx": "", "fare": 0, "do": ["대천해수욕장 (7월 머드축제)", "보령 스카이바이크", "대천항 수산시장"], "eat": "키조개, 대하구이 (가을)", "memo": "", "visited": false, "tags": ["필수 명소", "한국관광100선"], "review": "pending", "carRoute": "당진영덕 → 공주JC 서천공주고속도로 → 서해안고속도로 대천IC", "trainRoute": "", "photo": "대천해수욕장", "stars": 3, "scene": "sunset", "mark": "daecheon"}, {"id": "m11", "emoji": "🌉", "name": "군산 근대거리 + 고군산군도", "region": "전북 군산시", "dur": "당일치기", "months": [4, 5, 6, 9, 10], "color": "#5866a8", "best": "자동차", "why": "가까워서 차로 바로 가는 게 가장 빨라요.", "car": "약 1시간 30분", "ktx": "", "fare": 0, "do": ["근대역사박물관·신흥동 일본식 가옥", "초원사진관", "선유도·장자도 (차로 섬까지)"], "eat": "이성당 빵, 짬뽕거리", "memo": "", "visited": false, "tags": ["필수 명소"], "review": "pending", "carRoute": "당진영덕 → 서천공주고속도로 → 서해안고속도로 → 군산IC", "trainRoute": "", "photo": "군산 선유도", "stars": 3, "scene": "island", "mark": "gunsan"}, {"id": "m12", "emoji": "🍵", "name": "보성 녹차밭", "region": "전남 보성군", "dur": "1박 2일", "months": [4, 5, 6, 10, 11, 12], "color": "#8a6d2f", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 3시간", "ktx": "", "fare": 0, "do": ["대한다원 녹차밭", "율포 해수녹차탕", "겨울 보성 빛축제"], "eat": "녹차 떡갈비, 꼬막", "memo": "", "visited": false, "tags": ["필수 명소"], "review": "pending", "carRoute": "호남 → 순천완주고속도로 → 순천 → 남해고속도로 → 보성", "trainRoute": "", "photo": "보성 녹차밭 대한다원", "stars": 3, "scene": "tea"}, {"id": "m13", "emoji": "🌼", "name": "구례 화엄사 + 사성암", "region": "전남 구례군", "dur": "1박 2일", "months": [3, 4, 10, 11], "color": "#2f7f8a", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 2시간 30분", "ktx": "", "fare": 0, "do": ["화엄사 (봄 홍매화)", "사성암 (섬진강 전망)", "산수유마을 (3월)", "지리산 노고단 연계"], "eat": "구례 다슬기수제비, 산채", "memo": "", "visited": false, "tags": ["필수 명소"], "review": "ok", "carRoute": "호남고속도로 → 완주JC 순천완주고속도로 → 구례화엄사IC", "trainRoute": "", "photo": "구례 사성암", "stars": 4, "scene": "temple", "mark": "saseong"}, {"id": "m14", "emoji": "🌿", "name": "서천 국립생태원 + 신성리 갈대밭", "region": "충남 서천군", "dur": "당일치기", "months": [4, 5, 9, 10, 11], "color": "#7c4f8f", "best": "자동차", "why": "가까워서 차로 바로 가는 게 가장 빨라요.", "car": "약 1시간 30분", "ktx": "", "fare": 0, "do": ["국립생태원 에코리움 (실내 온실)", "신성리 갈대밭 (가을)", "서천 갯벌 (유네스코)"], "eat": "서천 주꾸미, 광어", "memo": "", "visited": false, "tags": ["필수 명소"], "review": "pending", "carRoute": "당진영덕 → 공주JC 서천공주고속도로 → 서천IC → 국립생태원", "trainRoute": "", "photo": "서천 신성리 갈대밭", "stars": 3, "scene": "field", "mark": "seocheon"}, {"id": "m15", "emoji": "🪨", "name": "옥천 부소담악", "region": "충북 옥천군", "dur": "당일치기", "months": [4, 5, 9, 10, 11], "color": "#b46a2a", "best": "자동차", "why": "가까워서 차로 바로 가는 게 가장 빨라요.", "car": "약 50분", "ktx": "", "fare": 0, "do": ["부소담악 병풍바위 둘레길", "추소정 대청호 전망", "정지용 생가"], "eat": "옥천 생선국수, 도리뱅뱅", "memo": "", "visited": false, "tags": ["필수 명소"], "review": "ok", "carRoute": "경부고속도로 → 옥천IC → 군북면 추소리", "trainRoute": "", "photo": "옥천 부소담악", "stars": 4, "scene": "valley", "mark": "busodam"}, {"id": "m16", "emoji": "🏰", "name": "남한산성", "region": "경기 광주시", "dur": "당일치기", "months": [4, 5, 9, 10, 11], "color": "#3f6e4a", "best": "자동차", "why": "서울 동쪽이라 KTX로는 돌아가야 해서 차가 빨라요.", "car": "약 1시간 40분", "ktx": "", "fare": 0, "do": ["성곽 둘레길", "수어장대", "남한산성 행궁"], "eat": "남한산성 닭백숙", "memo": "유네스코 세계유산", "visited": false, "tags": ["필수 명소"], "review": "pending", "carRoute": "중부고속도로 북상 → 경기광주IC → 남한산성", "trainRoute": "", "photo": "남한산성 수어장대", "stars": 3, "scene": "fortress", "mark": "namhan"}, {"id": "m17", "emoji": "🗼", "name": "충주 중앙탑 + 탄금호", "region": "충북 충주시", "dur": "당일치기", "months": [4, 5, 9, 10, 11], "color": "#a5553a", "best": "자동차", "why": "가까워서 차로 바로 가는 게 가장 빨라요.", "car": "약 1시간", "ktx": "", "fare": 0, "do": ["중앙탑 사적공원 (야경)", "활옥동굴", "탄금대"], "eat": "충주 올갱이국, 사과", "memo": "", "visited": false, "tags": ["필수 명소"], "review": "pending", "carRoute": "중부 → 평택제천고속도로 → 동충주IC 또는 중부내륙 충주IC", "trainRoute": "", "photo": "충주 중앙탑 사적공원", "stars": 3, "scene": "wetland", "mark": "chungju"}, {"id": "m18", "emoji": "🎣", "name": "화천 산천어축제", "region": "강원 화천군", "dur": "당일치기", "months": [1], "color": "#3b7a5a", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 3시간", "ktx": "", "fare": 0, "do": ["얼음낚시·맨손잡기 (1월)", "선등거리"], "eat": "산천어구이·회", "memo": "1월 축제 기간에만 추천. 날짜는 매년 공지 확인", "visited": false, "tags": ["필수 명소"], "review": "pending", "carRoute": "중부 → 평택제천 → 중앙고속도로 → 춘천 → 화천", "trainRoute": "", "photo": "화천 산천어축제", "stars": 2, "scene": "ice"}, {"id": "m19", "emoji": "🌊", "name": "진도", "region": "전남 진도군", "dur": "1박 2일", "months": [3, 4, 5, 9, 10], "color": "#5866a8", "best": "자동차", "why": "오송에서 바로 가는 KTX가 없어 차가 가장 빨라요.", "car": "약 3시간 40분", "ktx": "", "fare": 0, "do": ["진도 신비의 바닷길 (봄, 물때 맞춰)", "진도타워·명량대첩로", "운림산방"], "eat": "진도 꽃게, 홍주", "memo": "", "visited": false, "tags": ["필수 명소"], "review": "pending", "carRoute": "서해안고속도로 → 목포IC → 영암 → 진도대교", "trainRoute": "", "photo": "진도 신비의 바닷길", "stars": 3, "scene": "sea", "mark": "jindo"}, {"id": "m20", "emoji": "⚓", "name": "인천 개항장 + 월미도", "region": "인천광역시", "dur": "당일치기", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "color": "#8a6d2f", "best": "자동차", "why": "KTX로는 서울을 거쳐 돌아가야 해서 차가 빨라요.", "car": "약 1시간 50분", "ktx": "", "fare": 0, "do": ["차이나타운·동화마을", "개항장 거리", "월미바다열차", "송도 센트럴파크"], "eat": "짜장면, 공갈빵, 닭강정", "memo": "", "visited": false, "tags": ["필수 명소", "한국관광100선"], "review": "pending", "carRoute": "경부 → 수도권제1순환고속도로 → 제2경인 → 인천 중구", "trainRoute": "", "photo": "인천 차이나타운", "stars": 2, "scene": "city", "mark": "incheon"}]}</script>
+
+<script id="app-script">
+(function(){
+  var COLORS=["#2f7a6b","#e0883a","#3b6fb6","#7a5ca8","#2b8bb0","#d0485f","#3a8f8a","#a86b3c","#b9893a","#4f8a3c","#3d58a8","#c0653a"];
+  var BODY_SHELL=null;
+  var stateEl=document.getElementById("state");
+  var state;
+  try{state=JSON.parse(stateEl.textContent);}catch(e){state={cards:[]};}
+  var curMonth=new Date().getMonth()+1;
+  var tab="all";
+  var editingId=null;
+  var artifactApi=null, canSave=null, saveTimer=null, saving=false;
+
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+
+  // month select
+  var fMonth=$("fMonth");
+  fMonth.innerHTML='<option value="">상관없음</option>'+Array.from({length:12},function(_,i){var m=i+1;return '<option value="'+m+'">'+m+'월'+(m===curMonth?' (이번 달)':'')+'</option>';}).join("");
+
+  function cardHTML(c,opts){
+    opts=opts||{};
+    var inSeason=c.months.indexOf(curMonth)>=0;
+    var months='<div class="months" title="추천 시기">'+Array.from({length:12},function(_,i){var m=i+1;return '<span class="'+(c.months.indexOf(m)>=0?'on':'')+(m===curMonth?' cur':'')+'" title="'+m+'월"></span>';}).join("")+'</div>';
+    var doList=(c.do||[]).filter(Boolean).map(function(d){return '· '+esc(d);}).join('<br>');
+    return '<article class="card'+(c.review==="no"?' no':'')+'">'+
+      '<div class="pic">'+sceneSVG(c)+'<div class="stars" title="추천 점수 '+(c.stars||0)+'/5">'+starHTML(c.stars)+'</div></div>'+
+      '<div class="band" style="background:'+esc(c.color||COLORS[0])+'">'+
+        (c.visited?'<span class="visited">✓ 다녀옴</span>':'')+
+        '<div class="emoji">'+esc(c.emoji||'📍')+'</div>'+
+        '<div class="name">'+esc(c.name)+'</div>'+
+        '<div class="region">'+esc(c.region)+'</div>'+
+      '</div>'+
+      '<div class="body">'+
+        '<div class="meta">'+
+          (c.review==="pending"?'<span class="chip pend">검토 대기</span>':'')+
+          ((c.tags||[]).indexOf("국립공원")>=0?'<span class="chip np">⛰️ 국립공원</span>':'')+
+          ((c.tags||[]).indexOf("청주")>=0?'<span class="chip home">🏠 우리 동네</span>':'')+
+          ((c.tags||[]).indexOf("필수 명소")>=0?'<span class="chip must">🇰🇷 필수 명소</span>':'')+
+          ((c.tags||[]).indexOf("한국관광100선")>=0?'<span class="chip t100">🏅 관광 100선</span>':'')+
+          (inSeason?'<span class="chip now">이번 달 추천</span>':'')+
+          '<span class="chip">'+esc(c.dur)+'</span>'+
+        '</div>'+
+        moveHTML(c)+
+        '<div><a class="photo" href="https://search.naver.com/search.naver?where=image&query='+encodeURIComponent(c.photo||c.name)+'" target="_blank" rel="noopener">📷 사진 보기</a></div>'+
+        months+
+        (doList?'<div class="row"><b>꼭 보고·해볼 것</b>'+doList+'</div>':'')+
+        (c.eat?'<div class="row"><b>먹어볼 것</b>'+esc(c.eat)+'</div>':'')+
+        (c.memo?'<div class="row"><b>메모</b>'+esc(c.memo)+'</div>':'')+
+      '</div>'+
+      (opts.noActions?'':'<div class="actions">'+
+        (c.review==="pending"?
+          '<button class="btn primary" data-act="ok" data-id="'+esc(c.id)+'">👍 넣기</button>'+
+          '<button class="btn" data-act="no" data-id="'+esc(c.id)+'">👎 빼기</button>'
+        : c.review==="no"?
+          '<button class="btn" data-act="ok" data-id="'+esc(c.id)+'">다시 넣기</button>'
+        :
+          '<button class="btn" data-act="visit" data-id="'+esc(c.id)+'">'+(c.visited?'다녀옴 취소':'✓ 다녀왔어요')+'</button>')+
+        '<button class="btn" data-act="edit" data-id="'+esc(c.id)+'">수정</button>'+
+      '</div>')+
+    '</article>';
+  }
+
+  var ICON={"KTX":"🚄","자동차":"🚗","비행기":"✈️"};
+  function won(n){return Number(n).toLocaleString("ko-KR")+"원";}
+  // ---- 직접 그린 풍경 일러스트 (인터넷 없이 표시) ----
+  var SCN_UID=0;
+  function hashStr(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h);}
+  function rng(seed){var s=seed%233280;return function(){s=(s*9301+49297)%233280;return s/233280;};}
+  function grad(id,c1,c2,vert){return '<linearGradient id="'+id+'" x1="0" y1="0" x2="'+(vert===false?1:0)+'" y2="'+(vert===false?0:1)+'"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient>';}
+  function ridge(r,y,amp,n,fill,snow){
+    var pts=[[0,140]],peaks=[];
+    for(var i=0;i<=n;i++){var x=i*320/n-10+(r()*14-7),yy=y-r()*amp;pts.push([x,yy]);if(snow&&yy<y-amp*0.55)peaks.push([x,yy]);}
+    pts.push([320,140]);
+    var s='<polygon fill="'+fill+'" points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'"/>';
+    peaks.forEach(function(p){s+='<polygon fill="#fff" opacity=".92" points="'+(p[0]-9)+','+(p[1]+9)+' '+p[0]+','+p[1]+' '+(p[0]+9)+','+(p[1]+9)+' '+(p[0]+4)+','+(p[1]+7)+' '+p[0]+','+(p[1]+11)+' '+(p[0]-4)+','+(p[1]+7)+'"/>';});
+    return s;
+  }
+  function sun(x,y,r,c,op){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" opacity="'+(op||1)+'"/>';}
+  function pine(x,y,h,c){return '<polygon fill="'+c+'" points="'+x+','+(y-h)+' '+(x-h*0.35)+','+y+' '+(x+h*0.35)+','+y+'"/><rect x="'+(x-1.5)+'" y="'+y+'" width="3" height="'+(h*0.18)+'" fill="#5a3b25"/>';}
+  function roof(x,y,w,c){var h=w*0.22;return '<path fill="'+c+'" d="M'+(x-w/2-6)+','+(y+2)+' Q'+(x-w/2)+','+(y-2)+' '+(x-w/2+6)+','+(y-h*0.4)+' L'+(x+w/2-6)+','+(y-h*0.4)+' Q'+(x+w/2)+','+(y-2)+' '+(x+w/2+6)+','+(y+2)+' Z"/><rect x="'+(x-w/2+6)+'" y="'+(y-h*0.4-h*0.6)+'" width="'+(w-12)+'" height="'+(h*0.6)+'" fill="'+c+'" rx="2"/>';}
+  function sea(id,y,c1,c2){return '<defs>'+grad(id,c1,c2)+'</defs><rect x="0" y="'+y+'" width="320" height="'+(140-y)+'" fill="url(#'+id+')"/>';}
+  function waves(r,y,n,c){var s='';for(var i=0;i<n;i++){var x=r()*300,yy=y+r()*(130-y);s+='<path d="M'+x.toFixed(0)+','+yy.toFixed(0)+' q6,-4 12,0 t12,0" stroke="'+c+'" stroke-width="1.4" fill="none" opacity=".6"/>';}return s;}
+  function sceneSVG(c){
+    var id="g"+(SCN_UID++),r=rng(hashStr(c.id||c.name||"x")),t=c.scene||"mtn",b="";
+    var sky=function(a,z){return '<defs>'+grad(id+"s",a,z)+'</defs><rect width="320" height="140" fill="url(#'+id+'s)"/>';};
+    switch(t){
+    case "snowmtn":
+      b=sky("#d7e4f1","#f7fbff")+sun(250,30,14,"#fff7d6")+ridge(r,70,38,7,"#b9c8d8",1)+ridge(r,95,40,6,"#8299b2",1)+ridge(r,125,30,5,"#526a84",1);
+      for(var i=0;i<40;i++)b+=sun((r()*320).toFixed(0),(r()*140).toFixed(0),(r()*1.6+.6).toFixed(1),"#fff",.9);
+      break;
+    case "autumn":
+      b=sky("#fde3c4","#fff6ea")+sun(60,32,16,"#ffd08a")+ridge(r,72,34,7,"#e8b07a")+ridge(r,98,36,6,"#d4693a")+ridge(r,126,26,5,"#9b3527");
+      for(var i=0;i<26;i++)b+=sun((r()*320).toFixed(0),(100+r()*38).toFixed(0),(r()*4+3).toFixed(1),["#f0a030","#e5562d","#c22f22","#f5c542"][i%4]);
+      break;
+    case "sea":
+      b=sky("#bfe3f5","#eef8fc")+sun(240,34,15,"#fff3b8")+sea(id+"w",78,"#4aa0d4","#1f5f8f")+waves(r,82,14,"#fff")+ridge(r,80,14,5,"#6d9a8a").replace(/fill="#6d9a8a"/,'fill="#6d9a8a" opacity=".55"');
+      break;
+    case "sunset":
+      b=sky("#f39a54","#fcdca8")+sun(160,84,26,"#ffef9a")+sea(id+"w",84,"#30507e","#172c4c")+waves(r,88,10,"#ffd27a")+
+        '<path fill="#2b2420" d="M60,96 q6,-34 16,-30 q8,4 10,30 z"/><path fill="#2b2420" d="M230,96 q4,-26 12,-24 q8,4 8,24 z"/>';
+      break;
+    case "island":
+      b=sky("#bfe6f2","#f1fafc")+sun(70,30,13,"#fff3b8")+sea(id+"w",80,"#3c9cc2","#1e6890")+
+        '<path fill="#4f8f5a" d="M20,82 q30,-30 70,0 z"/><path fill="#5ea06a" d="M150,84 q25,-22 55,0 z"/><path fill="#3f7d4e" d="M230,82 q35,-36 80,0 z"/>'+
+        waves(r,90,10,"#fff")+'<path fill="#fff" d="M120,108 l20,0 l-4,6 l-12,0 z"/><path fill="#e2573b" d="M129,108 l0,-14 l8,12 z"/>';
+      break;
+    case "jeju":
+      b=sky("#c4e6f4","#f2fbfd")+sun(260,28,13,"#fff3b8")+sea(id+"w",86,"#3b9cc6","#1c6a92")+
+        '<path fill="#5d9a55" d="M70,88 L110,46 L160,46 L200,88 Z"/><path fill="#4a8045" d="M110,46 q25,10 50,0 l-6,6 q-19,8 -38,0 z"/><path fill="#7fb06a" d="M0,88 q40,-10 70,0 z"/>'+waves(r,94,10,"#fff");
+      break;
+    case "city":
+      b=sky("#18233f","#3a4e7a");for(var i=0;i<26;i++)b+=sun((r()*320).toFixed(0),(r()*60).toFixed(0),(r()*1.2+.4).toFixed(1),"#fff",.8);
+      for(var x=0;x<320;x+=22){var h=30+r()*55;b+='<rect x="'+x+'" y="'+(110-h).toFixed(0)+'" width="18" height="'+h.toFixed(0)+'" fill="#24304f"/>';for(var wy=110-h+6;wy<104;wy+=8)for(var wx=x+3;wx<x+16;wx+=5)if(r()>.45)b+='<rect x="'+wx.toFixed(0)+'" y="'+wy.toFixed(0)+'" width="2.5" height="3" fill="#ffd77a"/>';}
+      b+='<rect y="110" width="320" height="30" fill="#0f1a33"/><path d="M0,112 Q160,70 320,112" stroke="#9fd3ff" stroke-width="2" fill="none"/>';
+      for(var x=10;x<320;x+=14)b+=sun(x,112-Math.sin(x/320*Math.PI)*21,1.6,"#ffe27a");
+      break;
+    case "temple":
+      b=sky("#e4eef0","#f8fbf7")+ridge(r,74,30,6,"#9cbf9d")+ridge(r,100,24,6,"#6e9c75")+'<rect y="112" width="320" height="28" fill="#d9cfb8"/>'+
+        roof(160,104,110,"#3d3a3a")+'<rect x="115" y="104" width="90" height="10" fill="#f3eee2"/><rect x="122" y="102" width="4" height="12" fill="#a8352a"/><rect x="194" y="102" width="4" height="12" fill="#a8352a"/>'+pine(40,116,40,"#2f5e3c")+pine(282,116,34,"#2f5e3c");
+      break;
+    case "hanok":
+      b=sky("#f2ead8","#fbf8f0")+ridge(r,70,22,6,"#b9c9a6")+'<rect y="104" width="320" height="36" fill="#d8c9a6"/>';
+      for(var k=0;k<4;k++){var x=40+k*80+(r()*10-5),y=96+(k%2)*14;b+=roof(x,y,64,"#4a4a4f")+'<rect x="'+(x-24)+'" y="'+y+'" width="48" height="14" fill="#f6f1e4"/><rect x="'+(x-4)+'" y="'+(y+3)+'" width="8" height="11" fill="#8b5a3c"/>';}
+      break;
+    case "forest":
+      b=sky("#dcefe0","#f4fbf5")+ridge(r,80,20,6,"#9cc7a5");for(var i=0;i<16;i++){var x=i*21+r()*8;b+=pine(x,138,46+r()*30,["#2f6f4e","#3c7d58","#285c40"][i%3]);}
+      break;
+    case "birch":
+      b=sky("#e6edf3","#ffffff")+'<rect y="112" width="320" height="28" fill="#f4f7fa"/>';
+      for(var i=0;i<13;i++){var x=8+i*25+r()*8,w=5+r()*3;b+='<rect x="'+x.toFixed(0)+'" y="0" width="'+w.toFixed(0)+'" height="124" fill="#fafafa" stroke="#d0d6dc"/>';for(var j=0;j<6;j++)b+='<rect x="'+x.toFixed(0)+'" y="'+(r()*110).toFixed(0)+'" width="'+(w*0.7).toFixed(0)+'" height="2" fill="#333"/>';}
+      break;
+    case "bamboo":
+      b=sky("#cfe8c4","#eef8e8");for(var i=0;i<18;i++){var x=i*18+r()*6;b+='<rect x="'+x.toFixed(0)+'" y="0" width="7" height="140" fill="'+["#5f9d48","#4e8a3c","#79b05a"][i%3]+'"/>';for(var y=10+r()*20;y<140;y+=28)b+='<rect x="'+x.toFixed(0)+'" y="'+y.toFixed(0)+'" width="7" height="2" fill="#3a6b2c"/>';}
+      break;
+    case "wetland":
+      b=sky("#e8eef0","#f8f6ee")+sun(250,40,12,"#ffe1a0")+sea(id+"w",88,"#9fc4cf","#6e9eac");
+      for(var i=0;i<60;i++){var x=r()*320,h=14+r()*22;b+='<path d="M'+x.toFixed(0)+',140 l'+(r()*6-3).toFixed(0)+',-'+h.toFixed(0)+'" stroke="#b99a5e" stroke-width="1.5"/>';}
+      for(var i=0;i<6;i++){var x=60+i*30+r()*10,y=26+r()*24;b+='<path d="M'+x.toFixed(0)+','+y.toFixed(0)+' q6,-6 12,0 q6,-6 12,0" stroke="#333" stroke-width="1.6" fill="none"/>';}
+      break;
+    case "fortress":
+      b=sky("#dfeaf2","#f7fbfd")+ridge(r,80,22,6,"#a9c49a")+'<path fill="#7d9c6b" d="M0,140 L0,104 Q160,70 320,104 L320,140 Z"/>';
+      b+='<path fill="#b9b2a2" d="M0,112 Q160,78 320,112 L320,124 Q160,92 0,124 Z"/>';for(var x=4;x<320;x+=12)b+='<rect x="'+x+'" y="'+(108-Math.sin(x/320*Math.PI)*34).toFixed(0)+'" width="7" height="6" fill="#a59d8c"/>';
+      b+=roof(160,82,50,"#3f3b38");
+      break;
+    case "valley":
+      b=sky("#d8ecf0","#f5fbfb")+'<path fill="#3f7d4e" d="M0,0 L110,0 L140,140 L0,140 Z"/><path fill="#2f6f4e" d="M320,0 L200,0 L175,140 L320,140 Z"/>'+
+        '<rect x="148" y="10" width="20" height="100" fill="#e8f6fb"/><path fill="#7fc3dd" d="M120,140 Q158,104 196,140 Z"/>'+waves(r,118,6,"#fff");
+      break;
+    case "flower":
+      b=sky("#e5f2fb","#fbfdff")+ridge(r,86,22,6,"#a9cf9a")+'<rect y="110" width="320" height="30" fill="#8fbf74"/>';
+      for(var k=0;k<5;k++){var x=30+k*65;b+='<rect x="'+(x-2)+'" y="88" width="4" height="26" fill="#6b4a35"/>';for(var i=0;i<16;i++)b+=sun((x+r()*36-18).toFixed(0),(70+r()*26).toFixed(0),(r()*3+2).toFixed(1),["#ffffff","#ffd7e6","#ffb7cf"][i%3]);}
+      break;
+    case "tea":
+      b=sky("#e1f1dc","#f8fcf5")+'<path fill="#6fae5a" d="M0,140 L0,70 Q160,30 320,70 L320,140 Z"/>';for(var y=60;y<140;y+=9)b+='<path d="M0,'+(y+14)+' Q160,'+(y-22)+' 320,'+(y+14)+'" stroke="#3f7d3a" stroke-width="3.5" fill="none" opacity=".7"/>';
+      break;
+    case "cablecar":
+      b=sky("#d6ebf6","#f4fafd")+ridge(r,74,36,6,"#7ba98a")+sea(id+"w",96,"#5aa5c9","#2f7aa0")+'<line x1="0" y1="20" x2="320" y2="70" stroke="#333" stroke-width="1.2"/>'+
+        '<rect x="150" y="47" width="22" height="16" rx="3" fill="#e2573b"/><line x1="161" y1="47" x2="161" y2="41" stroke="#333" stroke-width="1.5"/><rect x="153" y="50" width="16" height="6" fill="#cfe9f7"/>';
+      break;
+    case "bridge":
+      b=sky("#dcecf4","#f6fbfd")+'<path fill="#5f8f5a" d="M0,140 L0,50 L90,70 L100,140 Z"/><path fill="#4e7d4b" d="M320,140 L320,46 L230,72 L220,140 Z"/><path fill="#8cc0d6" d="M100,140 L220,140 L210,120 L110,120 Z"/>'+
+        '<path d="M90,72 Q160,104 230,72" stroke="#e2573b" stroke-width="3" fill="none"/>';for(var x=96;x<226;x+=8)b+='<line x1="'+x+'" y1="'+(72+Math.sin((x-90)/140*Math.PI)*16).toFixed(0)+'" x2="'+x+'" y2="'+(66).toFixed(0)+'" stroke="#e2573b" stroke-width=".8"/>';
+      break;
+    case "museum":
+      b=sky("#e3e9ef","#f8fafc")+ridge(r,84,20,6,"#a8bfa2")+'<rect x="80" y="62" width="160" height="40" fill="#cfc9bf"/><rect x="92" y="72" width="40" height="22" fill="#55657a"/><rect x="180" y="72" width="48" height="22" fill="#55657a"/>'+sea(id+"w",102,"#a9c7d6","#7ea9be")+'<rect x="80" y="104" width="160" height="14" fill="#cfc9bf" opacity=".35"/>';
+      break;
+    case "market":
+      b=sky("#2c2a4a","#55406a")+'<rect y="96" width="320" height="44" fill="#3a2d35"/>';for(var k=0;k<5;k++){var x=10+k*64;b+='<rect x="'+x+'" y="80" width="56" height="20" fill="'+["#e2573b","#f0a030","#3b6fb6","#2f7a6b","#c0653a"][k]+'"/><rect x="'+x+'" y="100" width="56" height="18" fill="#f3e6cf"/>';}
+      b+='<path d="M0,40 Q160,70 320,40" stroke="#222" fill="none"/>';for(var x=12;x<320;x+=22)b+=sun(x,40+Math.sin(x/320*Math.PI)*28+6,6,"#ff8a4a")+sun(x,40+Math.sin(x/320*Math.PI)*28+6,3,"#ffe08a");
+      break;
+    case "cave":
+      b='<rect width="320" height="140" fill="#2b2522"/><path fill="#5a4a3f" d="M0,140 L0,0 L320,0 L320,140 L260,140 Q160,20 60,140 Z"/>';for(var i=0;i<14;i++){var x=70+r()*180;b+='<polygon fill="#6e5c4f" points="'+(x-4).toFixed(0)+',0 '+(x+4).toFixed(0)+',0 '+x.toFixed(0)+','+(14+r()*40).toFixed(0)+'"/>';}
+      b+='<path fill="#7fb6c9" opacity=".5" d="M90,140 Q160,110 230,140 Z"/>';
+      break;
+    case "ice":
+      b=sky("#d7e6f2","#f7fbff")+ridge(r,74,26,6,"#9fb4c8",1)+'<rect y="96" width="320" height="44" fill="#eef5fb"/>';for(var i=0;i<9;i++){var x=20+i*34+r()*10,y=106+r()*24;b+='<ellipse cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" rx="6" ry="2.5" fill="#7fa9c4"/><rect x="'+(x+8).toFixed(0)+'" y="'+(y-10).toFixed(0)+'" width="5" height="9" rx="2" fill="'+["#e2573b","#3b6fb6","#f0a030"][i%3]+'"/>';}
+      break;
+    case "field":
+      b=sky("#f6e7c8","#fdf8ec")+sun(250,34,14,"#ffd98a")+ridge(r,82,18,6,"#c8b98a")+'<rect y="96" width="320" height="44" fill="#d9b86a"/>';for(var i=0;i<70;i++){var x=r()*320;b+='<path d="M'+x.toFixed(0)+',140 q2,-16 6,-'+(18+r()*20).toFixed(0)+'" stroke="#a8823e" stroke-width="1.3" fill="none"/>';}
+      break;
+    case "duskmtn":
+      b=sky("#f2a873","#fde6cc")+sun(160,70,18,"#ffe0a0")+ridge(r,78,26,7,"#a895bd")+ridge(r,100,26,6,"#7a6f9f")+ridge(r,124,20,5,"#4c4772");
+      break
+    default: // mtn
+      b=sky("#cfe8f5","#f3f9fc")+sun(70,30,14,"#fff1b0")+ridge(r,70,34,7,"#a5c9b4")+ridge(r,98,36,6,"#5f9e7a")+ridge(r,126,26,5,"#2f6f4e");
+    }
+    var mk="";try{mk=markSVG(c);}catch(e){}
+    return '<svg viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+b+mk+'</svg>';
+  }
+
+  // ---- 장소별 대표 장면 (카드마다 다르게) ----
+  var MK={
+    rect:function(x,y,w,h,f,o){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"'+(o?' opacity="'+o+'"':'')+'/>';},
+    poly:function(pts,f,o){return '<polygon points="'+pts+'" fill="'+f+'"'+(o?' opacity="'+o+'"':'')+'/>';},
+    path:function(d,f,s,sw,o){return '<path d="'+d+'" fill="'+(f||"none")+'"'+(s?' stroke="'+s+'" stroke-width="'+(sw||1.5)+'"':'')+(o?' opacity="'+o+'"':'')+'/>';},
+    circ:function(x,y,r,f,o){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"'+(o?' opacity="'+o+'"':'')+'/>';},
+    roof:function(x,y,w,c){return '<path fill="'+c+'" d="M'+(x-w/2-5)+','+y+' Q'+(x-w/2+2)+','+(y-2)+' '+(x-w/2+6)+','+(y-6)+' L'+(x+w/2-6)+','+(y-6)+' Q'+(x+w/2-2)+','+(y-2)+' '+(x+w/2+5)+','+y+' Z"/>';},
+    pagoda5:function(x,b){var s='';for(var i=0;i<5;i++){var w=46-i*7,y=b-i*12;s+=MK.rect(x-w/2+5,y-8,w-10,8,"#b1452f")+MK.roof(x,y-8,w,"#3a3634");}return s+MK.rect(x-1,b-70,2,10,"#c9a24a");},
+    stoneTower:function(x,b,h,c){var s='';c=c||"#9a958c";for(var i=0;i<5;i++){var w=16-i*2.4,y=b-i*(h/5);s+=MK.rect(x-w/2,y-h/5+2,w,h/5-2,c)+MK.rect(x-w/2-3,y-h/5,w+6,2.5,"#77726a");}return s;},
+    buddha:function(x,b,h){return MK.path("M"+(x-h*0.18)+","+b+" L"+(x-h*0.12)+","+(b-h*0.75)+" L"+(x+h*0.12)+","+(b-h*0.75)+" L"+(x+h*0.18)+","+b+" Z","#d4a83a")+MK.circ(x,b-h*0.84,h*0.11,"#e2b947")+MK.rect(x-h*0.22,b,h*0.44,4,"#8b7b5a");},
+    gat:function(x,b){return MK.path("M"+(x-30)+","+b+" Q"+(x-34)+","+(b-40)+" "+(x-14)+","+(b-52)+" L"+(x+14)+","+(b-52)+" Q"+(x+34)+","+(b-40)+" "+(x+30)+","+b+" Z","#8f8a80")+MK.circ(x,b-58,9,"#a7a196")+'<ellipse cx="'+x+'" cy="'+(b-68)+'" rx="22" ry="5" fill="#6f6a62"/>'+MK.path("M"+(x-60)+","+(b+2)+" Q"+x+","+(b-20)+" "+(x+60)+","+(b+2)+" Z","#6c6a62");},
+    longHall:function(x,y,w){return MK.rect(x-w/2,y-12,w,12,"#efe6d2")+MK.roof(x,y-12,w+6,"#3e3a37")+MK.rect(x-w/2,y-12,w,12,"none");},
+    cheom:function(x,b){return MK.path("M"+(x-14)+","+b+" Q"+(x-18)+","+(b-30)+" "+(x-7)+","+(b-46)+" L"+(x+7)+","+(b-46)+" Q"+(x+18)+","+(b-30)+" "+(x+14)+","+b+" Z","#c9b48c")+MK.rect(x-9,b-52,18,6,"#b9a37a")+MK.rect(x-3,b-28,6,6,"#3a332b");},
+    blossom:function(x,b,c){var s=MK.path("M"+x+","+b+" Q"+(x+10)+","+(b-30)+" "+(x+40)+","+(b-50)+" M"+(x+18)+","+(b-26)+" Q"+(x+2)+","+(b-50)+" "+(x-20)+","+(b-60),null,"#4a3328",3);for(var i=0;i<26;i++)s+=MK.circ((x-24+((i*37)%70)),(b-70+((i*53)%50)),3.2,c||"#e2486a");return s;},
+    cloudSea:function(y){var s='';for(var k=0;k<3;k++)s+=MK.path("M0,"+(y+k*9)+" Q40,"+(y-6+k*9)+" 80,"+(y+k*9)+" T160,"+(y+k*9)+" T240,"+(y+k*9)+" T320,"+(y+k*9)+" L320,"+(y+k*9+10)+" L0,"+(y+k*9+10)+" Z","#ffffff",null,null,0.85-k*0.15);return s;},
+    rockMass:function(x,b,w,h){var s=MK.path("M"+(x-w/2)+","+b+" Q"+(x-w/2+4)+","+(b-h)+" "+(x-w/6)+","+(b-h)+" Q"+x+","+(b-h-10)+" "+(x+w/6)+","+(b-h+2)+" Q"+(x+w/2-2)+","+(b-h+4)+" "+(x+w/2)+","+b+" Z","#c8c3b8");for(var i=1;i<6;i++)s+=MK.path("M"+(x-w/2+i*w/6)+","+(b-h+6)+" L"+(x-w/2+i*w/6+2)+","+b,null,"#a49e92",1.2);return s;},
+    crater:function(){return MK.path("M60,140 L120,60 Q160,52 200,60 L260,140 Z","#7d8f9e")+'<ellipse cx="160" cy="62" rx="34" ry="7" fill="#e8f0f6"/><ellipse cx="160" cy="63" rx="20" ry="3.5" fill="#7fb3cf"/>'+MK.path("M120,60 L105,80 L120,74 L132,86 L140,66 Z M200,60 L214,82 L198,74 L190,88 L180,66 Z","#ffffff",null,null,0.9);},
+    rime:function(x,b,h){var s=MK.rect(x-1.5,b-h,3,h,"#6d7b88");for(var i=0;i<6;i++){var y=b-h+i*h/7;s+=MK.path("M"+x+","+y+" l-"+(14-i)+",-6 M"+x+","+y+" l"+(14-i)+",-6",null,"#ffffff",3);}return s;},
+    yew:function(x,b){return MK.path("M"+x+","+b+" L"+(x+2)+","+(b-50)+" M"+(x+1)+","+(b-30)+" L"+(x-22)+","+(b-52)+" M"+(x+2)+","+(b-40)+" L"+(x+24)+","+(b-58)+" M"+(x-10)+","+(b-41)+" L"+(x-14)+","+(b-60),null,"#5b4a3c",4);},
+    altar:function(x,b){var s='';for(var i=0;i<5;i++)s+='<ellipse cx="'+x+'" cy="'+(b-i*5)+'" rx="'+(26-i*4)+'" ry="4" fill="'+(i%2?"#8d877c":"#a39d92")+'"/>';return s;},
+    columns:function(x,b,n){var s='';for(var i=0;i<n;i++){var h=34+((i*17)%26);s+=MK.rect(x+i*8,b-h,7,h,i%2?"#8e8a84":"#a29e97")+MK.rect(x+i*8,b-h,7,2,"#ffffff",.8);}return s;},
+    dome:function(x,b,w,h,c){return MK.path("M"+(x-w/2)+","+b+" Q"+(x-w/2)+","+(b-h)+" "+x+","+(b-h)+" Q"+(x+w/2)+","+(b-h)+" "+(x+w/2)+","+b+" Z",c||"#bdb8ae");},
+    pavilion:function(x,b,w,refl){var s=MK.rect(x-w/2+4,b-16,3,16,"#8a2f24")+MK.rect(x+w/2-7,b-16,3,16,"#8a2f24")+MK.roof(x,b-16,w,"#3b3735")+MK.rect(x-w/2,b,w,3,"#7a6a55");if(refl)s+='<g opacity=".3" transform="translate(0,'+(2*b+6)+') scale(1,-1)">'+MK.roof(x,b-16,w,"#3b3735")+'</g>';return s;},
+    treesInWater:function(){var s=MK.rect(0,88,320,52,"#7fa9a0")+MK.rect(0,80,320,10,"#ffffff",.5);for(var i=0;i<7;i++){var x=40+i*38;s+=MK.path("M"+x+",120 Q"+(x-3)+",100 "+(x+2)+",84 M"+(x+1)+",96 L"+(x-12)+",82 M"+(x+1)+",92 L"+(x+12)+",80",null,"#4c3b2e",3)+MK.circ(x-8,80,7,"#9bbf73",.8)+MK.circ(x+9,78,7,"#a9c97f",.8);}return s;},
+    earPeaks:function(){return MK.path("M90,140 Q96,40 126,30 Q140,60 138,140 Z","#7e7466")+MK.path("M170,140 Q174,60 190,42 Q214,44 226,140 Z","#8c8273")+MK.stoneTower(150,138,26,"#b5ad9f")+MK.stoneTower(162,138,20,"#b5ad9f");},
+    redBridge:function(x1,y1,x2,y2){var mx=(x1+x2)/2,my=Math.max(y1,y2)+16,s=MK.path("M"+x1+","+y1+" Q"+mx+","+my+" "+x2+","+y2,null,"#d6402b",3.5);return s;},
+    waterfall:function(x,t,h,w){return MK.rect(x,t,w,h,"#eaf7fd")+MK.rect(x+w*0.3,t,w*0.2,h,"#ffffff")+'<ellipse cx="'+(x+w/2)+'" cy="'+(t+h)+'" rx="'+(w*1.6)+'" ry="4" fill="#ffffff" opacity=".8"/>';},
+    strata:function(x,b,w,h){var s=MK.rect(x,b-h,w,h,"#9a8a72");for(var y=b-h+4;y<b;y+=4)s+=MK.rect(x,y,w,1.6,y%8?"#7d6d58":"#b7a88f");return s;},
+    threeRocks:function(){return MK.rect(0,96,320,44,"#6aa7c4")+MK.path("M90,104 Q110,50 130,104 Z","#5a6b5a")+MK.path("M150,104 Q170,40 196,104 Z","#4f604f")+MK.path("M214,104 Q228,64 242,104 Z","#5a6b5a")+MK.pavilion(172,62,26)+MK.rect(0,104,320,3,"#ffffff",.5);},
+    riverBend:function(){return MK.rect(0,0,320,140,"#5f8f55")+MK.path("M0,60 Q90,20 150,50 Q200,80 170,110 Q140,140 60,120 Q20,110 0,120","none","#7cc0dc",14)+MK.path("M160,140 Q240,60 320,90","none","#7cc0dc",14)+MK.path("M70,70 Q110,50 140,66 Q160,84 140,100 Q100,112 80,96 Z","#7aa864");},
+    canyon:function(){var s=MK.rect(0,0,320,140,"#cfe3ee")+MK.path("M0,0 L120,0 L140,140 L0,140 Z","#5f5a54")+MK.path("M320,0 L200,0 L180,140 L320,140 Z","#6b665f")+MK.rect(140,110,40,30,"#6fa9c0");for(var y=10;y<140;y+=14)s+=MK.path("M0,"+y+" L130,"+(y+2)+" M320,"+y+" L190,"+(y+2),null,"#4a4641",1);return s+MK.path("M0,62 L128,66",null,"#d8b36a",3)+MK.path("M192,74 L320,70",null,"#d8b36a",3);},
+    lakeRidge:function(){return MK.rect(0,80,320,60,"#5d9fbf")+MK.path("M20,92 Q60,60 90,74 Q130,52 170,70 Q210,56 250,78 Q280,74 300,92 Z","#7d7569")+MK.path("M20,92 Q60,60 90,74 Q130,52 170,70 Q210,56 250,78 Q280,74 300,92",null,"#4f7d47",4)+MK.rect(20,94,280,4,"#ffffff",.4);},
+    gate:function(x,b,w,c){return MK.rect(x-w/2,b-26,w,26,"#a39a88")+MK.path("M"+(x-9)+","+b+" L"+(x-9)+","+(b-12)+" Q"+x+","+(b-22)+" "+(x+9)+","+(b-12)+" L"+(x+9)+","+b+" Z","#3a332c")+MK.rect(x-w/2+4,b-40,w-8,14,c||"#9b3a2a")+MK.roof(x,b-40,w+8,"#3a3634");},
+    flags:function(y1,y2){var s='';for(var i=0;i<9;i++){var x=20+i*34,y=y1+(y2-y1)*i/8;s+=MK.rect(x,y-18,1.5,18,"#555")+MK.poly(x+1.5+","+(y-18)+" "+(x+12)+","+(y-14)+" "+(x+1.5)+","+(y-10),["#e2573b","#f0c030","#3b6fb6","#2f7a6b"][i%4]);}return s;},
+    church:function(x,b){return MK.rect(x-20,b-30,40,30,"#a5523a")+MK.poly((x-20)+","+(b-30)+" "+x+","+(b-46)+" "+(x+20)+","+(b-30),"#8f4532")+MK.rect(x-28,b-44,10,44,"#a5523a")+MK.poly((x-28)+","+(b-44)+" "+(x-23)+","+(b-60)+" "+(x-18)+","+(b-44),"#5d4a3e")+MK.rect(x+18,b-44,10,44,"#a5523a")+MK.poly((x+18)+","+(b-44)+" "+(x+23)+","+(b-60)+" "+(x+28)+","+(b-44),"#5d4a3e")+MK.circ(x,b-20,5,"#f3d27a");},
+    ntower:function(x,b){return MK.path("M"+(x-20)+","+b+" Q"+x+","+(b-30)+" "+(x+20)+","+b+" Z","#5f8f55")+MK.rect(x-1.5,b-70,3,50,"#e8e8e8")+'<ellipse cx="'+x+'" cy="'+(b-48)+'" rx="7" ry="4" fill="#d9d9d9"/>'+MK.rect(x-0.5,b-84,1,14,"#c33");},
+    bubbles:function(x,b){var s='';for(var i=0;i<14;i++)s+=MK.circ(x+((i*13)%30)-15,b-((i*19)%40),1.5+(i%3),"#bfe6f5",.9);return MK.path("M"+(x-24)+","+b+" Q"+x+","+(b+10)+" "+(x+24)+","+b+" Z","#7fc3dd")+s;},
+    racks:function(){var s='';for(var k=0;k<3;k++){var y=96+k*12;s+=MK.path("M30,"+y+" L290,"+y,null,"#6b5240",1.5);for(var x=36;x<290;x+=9)s+=MK.path("M"+x+","+y+" l0,9",null,"#3e3a3a",3);}return s+MK.rect(30,92,3,48,"#6b5240")+MK.rect(287,92,3,48,"#6b5240");},
+    hand:function(x,b){return MK.path("M"+(x-10)+","+b+" L"+(x-12)+","+(b-26)+" Q"+(x-14)+","+(b-40)+" "+(x-9)+","+(b-40)+" L"+(x-7)+","+(b-30)+" L"+(x-6)+","+(b-46)+" Q"+(x-3)+","+(b-50)+" "+x+","+(b-46)+" L"+(x+1)+","+(b-32)+" L"+(x+4)+","+(b-44)+" Q"+(x+8)+","+(b-46)+" "+(x+9)+","+(b-40)+" L"+(x+8)+","+(b-28)+" L"+(x+13)+","+(b-36)+" Q"+(x+18)+","+(b-34)+" "+(x+14)+","+(b-24)+" L"+(x+10)+","+b+" Z","#8f9aa5");},
+    lighthouse:function(x,b,c){return MK.path("M"+(x-7)+","+b+" L"+(x-4)+","+(b-36)+" L"+(x+4)+","+(b-36)+" L"+(x+7)+","+b+" Z",c||"#ffffff")+MK.rect(x-4,b-26,8,4,c==="#d6402b"?"#ffffff":"#d6402b")+MK.rect(x-5,b-42,10,6,"#3a3a3a")+MK.circ(x,b-39,2,"#ffe27a");},
+    surf:function(){var s='';for(var i=0;i<5;i++){var x=40+i*22;s+='<ellipse cx="'+x+'" cy="122" rx="4" ry="15" fill="'+["#f0a030","#3b6fb6","#e2573b","#2f7a6b","#f5c542"][i]+'" transform="rotate(-10 '+x+' 122)"/>';}return MK.rect(0,112,320,28,"#efd9a6")+s;},
+    islet:function(x,b){return MK.path("M"+(x-36)+","+b+" Q"+x+","+(b-22)+" "+(x+36)+","+b+" Z","#5f6b55")+MK.rect(x-12,b-26,24,10,"#efe6d2")+MK.roof(x,b-26,30,"#3b3735");},
+    partPath:function(){var s=MK.path("M0,140 L0,110 Q160,84 320,110 L320,140 Z","#d9c79c")+MK.path("M0,110 Q160,84 320,110",null,"#ffffff",2,0.7);for(var i=0;i<14;i++){var x=20+i*21,y=106-Math.sin(i/13*Math.PI)*12;s+=MK.rect(x,y-6,2,6,["#e2573b","#3b6fb6","#333"][i%3])+MK.circ(x+1,y-8,1.6,"#333");}return s;},
+    umbrellas:function(){var s=MK.rect(0,110,320,30,"#efd9a6");for(var i=0;i<6;i++){var x=30+i*50;s+=MK.path("M"+(x-14)+","+112+" Q"+x+","+98+" "+(x+14)+","+112+" Z",["#e2573b","#3b6fb6","#f0a030"][i%3])+MK.rect(x-0.7,110,1.4,14,"#555");}return s+MK.path("M0,60 L320,74",null,"#555",1)+MK.rect(160,62,16,8,"#f0a030");},
+    canola:function(){var s=MK.path("M0,140 L0,92 Q160,74 320,96 L320,140 Z","#f2d33c");for(var i=0;i<60;i++)s+=MK.circ((i*53)%320,96+((i*29)%44),2,"#e0b81e");return s+MK.path("M40,140 Q150,100 290,92",null,"#c9a77a",5);},
+    german:function(){var s=MK.path("M0,140 L0,90 Q160,60 320,82 L320,140 Z","#6f9c5a");for(var i=0;i<6;i++){var x=30+i*48,y=96-Math.sin(i/5*Math.PI)*14+(i%2)*10;s+=MK.rect(x-10,y-10,20,14,"#fbf7ee")+MK.poly((x-13)+","+(y-10)+" "+x+","+(y-22)+" "+(x+13)+","+(y-10),"#c2402c");}return s;},
+    tallRocks:function(){return MK.path("M60,100 L72,30 L90,24 L100,100 Z","#5f6b55")+MK.path("M210,102 L222,60 L236,62 L244,102 Z","#6d6a5f")+MK.path("M250,102 L262,48 L276,52 L282,102 Z","#5d5a50")+MK.rect(70,26,14,4,"#7fa06a");},
+    longBridge:function(y,c){var s=MK.path("M0,"+y+" L320,"+(y-6),null,c||"#e2573b",4);for(var x=10;x<320;x+=26)s+=MK.rect(x,y-((x/320)*6),3,140-y,"#9aa7b0");return s;},
+    purple:function(){return MK.path("M0,104 Q160,86 320,104",null,"#8a4fc0",6)+MK.path("M0,140 L0,90 Q60,76 120,92 L120,140 Z","#6b8f55")+MK.poly("20,90 32,80 44,90","#8a4fc0")+MK.rect(22,90,20,10,"#efe6f7")+MK.poly("70,92 82,82 94,92","#8a4fc0")+MK.rect(72,92,20,10,"#efe6f7");},
+    cableLights:function(){var s=MK.path("M0,30 L320,70",null,"#222",1)+MK.rect(196,50,16,11,"#f0a030")+MK.lighthouse(270,120,"#d6402b");return s;},
+    chinaGate:function(x,b){return MK.rect(x-34,b-36,6,36,"#c0332a")+MK.rect(x+28,b-36,6,36,"#c0332a")+MK.rect(x-40,b-44,80,10,"#c0332a")+MK.roof(x,b-44,90,"#2f6b4a")+MK.rect(x-12,b-42,24,6,"#f3d27a");},
+    reedCircles:function(){var s='';for(var i=0;i<5;i++){var x=40+i*60,y=112+(i%2)*10;s+='<ellipse cx="'+x+'" cy="'+y+'" rx="22" ry="7" fill="#c9a764"/>';}return s;},
+    villa:function(x,b){return MK.rect(x-26,b-16,52,16,"#f4efe4")+MK.poly((x-30)+","+(b-16)+" "+x+","+(b-30)+" "+(x+30)+","+(b-16),"#7b4a36")+MK.rect(x-4,b-10,8,10,"#5b3b2a");},
+    boat:function(x,y){return MK.path("M"+(x-16)+","+y+" L"+(x+16)+","+y+" L"+(x+10)+","+(y+6)+" L"+(x-10)+","+(y+6)+" Z","#5a3b28")+MK.rect(x-0.7,y-18,1.4,18,"#5a3b28")+MK.path("M"+(x-12)+","+(y-1)+" Q"+(x-30)+","+(y-6)+" "+(x-28)+","+(y-10),null,"#5a3b28",1.4);},
+    metaRows:function(c){var s='';for(var i=0;i<14;i++){var x=10+i*23;s+=MK.path("M"+x+",140 L"+(x+8)+",20 L"+(x+16)+",140 Z",c||(i%2?"#7a5a2e":"#8b6a35"));}return MK.path("M110,140 L160,70 L210,140 Z","#e9dcc0")+s.replace(/^/,"");},
+    tiger:function(x,b){return MK.path("M"+(x-30)+","+b+" Q"+(x-30)+","+(b-20)+" "+(x-10)+","+(b-22)+" L"+(x+18)+","+(b-22)+" Q"+(x+30)+","+(b-30)+" "+(x+34)+","+(b-20)+" Q"+(x+36)+","+(b-10)+" "+(x+26)+","+(b-12)+" L"+(x+22)+","+b+" Z","#e08a2a")+MK.path("M"+(x-20)+","+(b-20)+" l2,10 M"+(x-8)+","+(b-22)+" l2,12 M"+(x+4)+","+(b-22)+" l2,12 M"+(x+14)+","+(b-22)+" l1,10",null,"#222",2.5)+MK.path("M"+(x-30)+","+(b-18)+" Q"+(x-44)+","+(b-26)+" "+(x-40)+","+(b-36),null,"#e08a2a",3);},
+    greenhouse:function(x,b){var s=MK.path("M"+(x-60)+","+b+" Q"+x+","+(b-70)+" "+(x+60)+","+b+" Z","#cfeaf2",null,null,.9);for(var i=-50;i<=50;i+=12)s+=MK.path("M"+(x+i)+","+b+" Q"+(x+i*0.6)+","+(b-60+Math.abs(i)*0.5)+" "+x+","+(b-62),null,"#8fb9c7",1);return s;},
+    cherryRoad:function(){var s=MK.path("M130,140 L155,60 L165,60 L190,140 Z","#c9c2b6");for(var k=0;k<2;k++)for(var i=0;i<6;i++){var x=k?200+i*20:120-i*20,y=88-i*4;s+=MK.rect(x-1.5,y,3,30,"#5b4031")+MK.circ(x,y-4,14-i,"#ffd3e2",.95)+MK.circ(x+6,y,10-i,"#ffc2d6",.9);}return s;},
+    jars:function(){var s='';for(var i=0;i<7;i++){var x=40+i*36,y=124-(i%2)*6;s+='<ellipse cx="'+x+'" cy="'+y+'" rx="13" ry="12" fill="#6b3e26"/>'+'<ellipse cx="'+x+'" cy="'+(y-11)+'" rx="8" ry="3" fill="#4a2a1a"/>';}return s;},
+    pinwheels:function(){var s='';for(var i=0;i<9;i++){var x=24+i*34,y=100+(i%2)*10;s+=MK.rect(x-0.7,y,1.4,30,"#666")+MK.poly(x+","+y+" "+(x+8)+","+(y-6)+" "+(x+2)+","+(y-1),["#e2573b","#f0c030","#3b6fb6"][i%3])+MK.poly(x+","+y+" "+(x-8)+","+(y+6)+" "+(x-2)+","+(y+1),["#2f7a6b","#e2573b","#f0c030"][i%3])+MK.poly(x+","+y+" "+(x-6)+","+(y-8)+" "+(x-1)+","+(y-2),["#f0c030","#3b6fb6","#e2573b"][i%3])+MK.poly(x+","+y+" "+(x+6)+","+(y+8)+" "+(x+1)+","+(y+2),["#3b6fb6","#2f7a6b","#f0c030"][i%3]);}return s;},
+    ecodome:function(x,b){return MK.path("M"+(x-50)+","+b+" Q"+(x-40)+","+(b-40)+" "+x+","+(b-44)+" Q"+(x+40)+","+(b-40)+" "+(x+50)+","+b+" Z","#cfe6ee")+MK.path("M"+(x-30)+","+b+" Q"+x+","+(b-40)+" "+(x+30)+","+b,null,"#8fb9c7",1);},
+    chimney:function(x,b){return MK.rect(x-6,b-80,12,80,"#a5523a")+MK.rect(x-7,b-82,14,4,"#7d3c2a")+MK.rect(x-80,b-34,70,34,"#b5603f");},
+    hillHouses:function(){var s=MK.path("M0,140 L0,60 Q160,30 320,70 L320,140 Z","#a9b88f");for(var i=0;i<18;i++){var x=(i*47)%300+6,y=70+((i*23)%60);s+=MK.rect(x,y,18,12,["#f6d365","#fda085","#a1c4fd","#c2e9fb","#d4fc79","#f7a8b8"][i%6])+MK.rect(x-1,y-2,20,2,"#555");}return s;},
+    rail:function(){var s=MK.path("M0,128 Q160,100 320,118",null,"#6b5a4a",3)+MK.path("M0,134 Q160,106 320,124",null,"#6b5a4a",3);for(var x=0;x<320;x+=10)s+=MK.path("M"+x+","+(128-Math.sin(x/320*Math.PI)*26+((x/320)*-10))+" l0,7",null,"#8a7560",2);return s+MK.rect(140,98,20,8,"#e2573b")+MK.circ(145,108,3,"#333")+MK.circ(155,108,3,"#333");},
+    whiteTower:function(x,b){return MK.path("M"+(x-14)+","+b+" Q"+(x-4)+","+(b-60)+" "+x+","+(b-90)+" Q"+(x+4)+","+(b-60)+" "+(x+14)+","+b+" Z","#f4f4f4")+MK.path("M"+x+","+b+" L"+x+","+(b-90),null,"#d9d9d9",1);},
+    stonePagodaLake:function(x,b){return MK.rect(0,104,320,36,"#6fa9c4")+MK.path("M"+(x-60)+","+b+" Q"+x+","+(b-20)+" "+(x+60)+","+b+" Z","#7fb06a")+MK.stoneTower(x,b-8,56,"#a8a397");},
+    railbikeLake:function(){return "";}
+  };
+  function markSVG(c){
+    var k=c.mark;if(!k)return "";var M=MK;
+    switch(k){
+      case "palsang":return M.pagoda5(110,124)+M.buddha(210,124,60);
+      case "nammae":return M.stoneTower(140,118,40)+M.stoneTower(176,118,32);
+      case "gatbawi":return M.gat(160,134);
+      case "haein":return M.longHall(110,124,90)+M.longHall(210,124,90);
+      case "gyeongju":return M.cheom(90,132)+M.stoneTower(230,130,52,"#b9b2a2");
+      case "plum":return M.blossom(70,130,"#e2486a")+M.blossom(250,132,"#ff7fa0");
+      case "muryang":return M.longHall(160,118,70)+M.rect(110,118,100,8,"#a9a090");
+      case "kkotmu":var s='';for(var i=0;i<80;i++)s+=M.path("M"+((i*37)%320)+","+(118+((i*13)%22))+" l-4,-6 M"+((i*37)%320)+","+(118+((i*13)%22))+" l4,-6 M"+((i*37)%320)+","+(118+((i*13)%22))+" l0,-7",null,"#d8232a",1.4);return s;
+      case "saseong":return M.path("M200,140 L200,40 Q230,30 260,40 L280,140 Z","#7d776d")+M.longHall(232,48,34)+M.path("M0,120 Q120,100 200,128",null,"#7cc0dc",10);
+      case "cloudsea":return M.cloudSea(86);
+      case "ulsan":return M.rockMass(200,118,140,62);
+      case "crater":return M.crater();
+      case "rime":return M.rime(60,132,56)+M.rime(100,136,44)+M.rime(260,134,52)+M.path("M0,40 L320,86",null,"#333",1)+M.rect(170,58,14,10,"#e2573b");
+      case "sobaek":var s2='';for(var i=0;i<6;i++)s2+=M.path("M"+(20+i*50)+","+(30+i*4)+" q16,-4 30,0",null,"#ffffff",2,.8);return s2+M.path("M0,118 Q80,96 160,104 Q240,92 320,112 L320,140 L0,140 Z","#e9eef3");
+      case "taebaek":return M.yew(70,128)+M.altar(220,128);
+      case "fir":var s3='';for(var i=0;i<12;i++)s3+=M.path("M"+(i*28)+",140 L"+(i*28+12)+",8 L"+(i*28+24)+",140 Z",i%2?"#1f4a33":"#28583c");return M.rect(0,0,320,140,"#dfeee4")+s3+M.path("M140,140 L156,60 L166,60 L182,140 Z","#d9cfb8");
+      case "seoseok":return M.columns(120,128,10);
+      case "wolchul":return M.path("M40,140 L70,40 L96,50 L110,140 Z","#7a7468")+M.path("M210,140 L226,46 L250,36 L280,140 Z","#857e72")+M.redBridge(92,58,224,56);
+      case "bukhan":return M.dome(110,96,90,64,"#cfcac0")+M.dome(190,100,70,52,"#c2bcb1")+M.rect(0,112,320,28,"#9aa6b4")+(function(){var t='';for(var x=0;x<320;x+=16)t+=M.rect(x,104-(x*7%14),12,40,"#7d8896");return t;})();
+      case "yeongbong":return M.rect(0,96,320,44,"#5d9fbf")+M.path("M120,100 L150,30 L170,26 L200,100 Z","#6d675d");
+      case "uhwa":return M.rect(0,104,320,36,"#4f7f9a")+M.pavilion(160,104,50,true);
+      case "jusanji":return M.treesInWater();
+      case "maisan":return M.earPeaks();
+      case "gangcheon":return M.redBridge(40,60,280,58)+M.waterfall(150,70,50,10);
+      case "eoksae":var s4=M.longHall(220,96,30);return s4;
+      case "mureung":return M.waterfall(140,16,90,10)+M.waterfall(172,24,82,8);
+      case "chaeseok":return M.strata(180,118,140,52);
+      case "dodam":return M.threeRocks();
+      case "hanbando":return M.riverBend();
+      case "jusang":return M.canyon();
+      case "busodam":return M.lakeRidge();
+      case "sangdang":return M.gate(160,112,60,"#9b3a2a");
+      case "hwaseong":return M.gate(160,108,70,"#c49a3a")+M.flags(96,96);
+      case "namhan":return M.longHall(160,74,40);
+      case "mungyeong":return M.rect(140,112,40,28,"#d9c79c")+M.gate(160,112,54,"#7a4a2a");
+      case "gongsan":return M.flags(118,84)+M.rect(0,124,320,16,"#6aa7c4");
+      case "jinju":return M.rect(0,116,320,24,"#5b8fb0")+M.longHall(200,96,60)+(function(){var t='';for(var i=0;i<8;i++)t+=M.circ(30+i*36,124+(i%2)*6,4,"#ffb35a");return t;})();
+      case "jeonju":return M.church(250,108);
+      case "hahoe":return M.path("M0,118 Q160,90 320,124 L320,140 L0,140 Z","#7cc0dc")+M.path("M240,140 L250,40 L320,30 L320,140 Z","#7d776d");
+      case "seoul":return M.ntower(260,112)+M.gate(110,110,60,"#7a2a2a");
+      case "chojeong":return M.bubbles(60,128);
+      case "gwanghan":return M.rect(0,108,320,32,"#5b9a8a")+M.pavilion(110,108,60,true)+M.path("M180,118 Q210,104 240,118",null,"#d9d2c4",5);
+      case "guryongpo":return M.racks()+M.hand(270,112);
+      case "gangneung":return M.lighthouse(70,96,"#d6402b")+M.path("M230,92 q4,-20 10,-26 M240,92 q2,-14 12,-20",null,"#3b2a1f",3)+M.circ(244,66,8,"#2f5e3c")+M.circ(254,72,7,"#2f5e3c");
+      case "ttangkkeut":return M.path("M220,96 L320,70 L320,96 Z","#5f6b55")+M.whiteTower(268,86);
+      case "naksan":return M.islet(240,96)+M.surf();
+      case "goseong":return M.rect(130,40,60,24,"#d9d9d9")+M.rect(130,36,60,4,"#555");
+      case "jindo":return M.partPath();
+      case "ganwol":return M.islet(170,96);
+      case "daecheon":return M.umbrellas();
+      case "tongyeong":return M.lighthouse(250,96,"#ffffff")+M.path("M0,24 L320,60",null,"#333",1)+M.rect(110,32,14,10,"#3b6fb6");
+      case "cheongsando":return M.canola();
+      case "namhae":return M.german();
+      case "ulleung":return M.tallRocks();
+      case "gunsan":return M.longBridge(92,"#e2573b");
+      case "purple":return M.purple();
+      case "yeosu":return M.cableLights();
+      case "incheon":return M.chinaGate(160,124);
+      case "suncheon":return M.reedCircles();
+      case "cheongnam":return M.villa(220,92);
+      case "upo":return M.boat(160,104)+M.cloudSea(70).replace(/opacity="[0-9.]+"/g,'opacity=".35"');
+      case "chungju":return M.stonePagodaLake(160,118);
+      case "namiseom":return M.metaRows();
+      case "jangtae":return M.metaRows("#9a6a35")+M.path("M0,50 L320,40",null,"#e2573b",3);
+      case "baekdu":return M.tiger(170,130);
+      case "jangheung":return M.metaRows("#2f5e3c")+M.rect(0,128,320,12,"#c9a77a");
+      case "sejong":return M.greenhouse(160,120);
+      case "hadong":return M.cherryRoad();
+      case "gwangyang":return M.jars();
+      case "paju":return M.pinwheels();
+      case "seocheon":return M.ecodome(240,104);
+      case "mmca":return M.chimney(230,112);
+      case "suamgol":return M.hillHouses();
+      case "jeongseon":return M.rail();
+      case "dongnip":return M.whiteTower(220,124);
+      case "museumsan":return M.redBridge(60,50,170,54)+M.path("M170,54 Q220,74 270,50",null,"#f0b030",3.5);
+      case "yedang":return M.longBridge(98,"#3b6fb6");
+      case "balwang":return M.yew(90,132)+M.path("M0,30 L320,72",null,"#333",1)+M.rect(200,52,14,10,"#3b6fb6");
+      case "mokpo":return M.path("M220,140 L240,60 L270,52 L300,140 Z","#7a7468");
+      case "chiak":return M.longHall(150,120,40)+M.redBridge(80,124,230,124);
+      case "miryang":return "";
+      case "busan":return "";
+      default:return "";
+    }
+  }
+
+  function starHTML(n){n=Math.max(0,Math.min(5,+n||0));var h="";for(var i=1;i<=5;i++)h+=i<=n?"★":'<span class="off">★</span>';return h;}
+  function moveHTML(c){
+    if(!c.best)return "";
+    var h='<div class="move"><div class="pick">'+(ICON[c.best]||"🧭")+' 추천: '+esc(c.best)+'</div>'+(c.why?esc(c.why):"");
+    var alt=[];
+    if(c.ktx)alt.push('<span class="'+(c.best==="KTX"?"win":"")+'">🚄 KTX '+esc(c.ktx)+(c.fare?' · 2인 왕복 '+won(c.fare*4):'')+'</span>');
+    if(c.car)alt.push('<span class="'+(c.best==="자동차"?"win":"")+'">🚗 자동차 '+esc(c.car)+'</span>');
+    if(alt.length)h+='<div class="alt">'+alt.join("")+'</div>';
+    var rt=[];
+    if(c.carRoute)rt.push('<span>🛣️ <b>자동차 길</b> '+esc(c.carRoute)+'</span>');
+    if(c.trainRoute)rt.push('<span>🚉 <b>'+(c.best==="비행기"?"비행기 이용":"열차 이용")+'</b> '+esc(c.trainRoute)+'</span>');
+    if(rt.length)h+='<div class="route">'+rt.join("")+'</div>';
+    return h+'</div>';
+  }
+  function renderTabs(){
+    var pend=state.cards.filter(function(c){return c.review==="pending";}).length;
+    var nos=state.cards.filter(function(c){return c.review==="no";}).length;
+    var defs=[["all","전체"],["review","📝 검토 대기 ("+pend+")"],["np","⛰️ 국립공원"],["t100","🏅 관광 100선"],["must","🇰🇷 필수 명소"],["home","🏠 청주"],["now","이번 달 추천"],["day","당일치기"],["1n","1박 2일"],["2n","2박 3일"],["done","다녀온 곳"],["no","뺀 카드 ("+nos+")"]];
+    $("tabs").innerHTML=defs.map(function(d){return '<button class="tab'+(tab===d[0]?' on':'')+'" data-tab="'+d[0]+'">'+d[1]+'</button>';}).join('');
+  }
+  function tabFilter(c){
+    if(tab!=="no"&&c.review==="no")return false;
+    switch(tab){
+      case "now":return c.months.indexOf(curMonth)>=0;
+      case "day":return c.dur==="당일치기";
+      case "1n":return c.dur==="1박 2일";
+      case "2n":return c.dur==="2박 3일";
+      case "review":return c.review==="pending";
+      case "np":return (c.tags||[]).indexOf("국립공원")>=0;
+      case "home":return (c.tags||[]).indexOf("청주")>=0;
+      case "must":return (c.tags||[]).indexOf("필수 명소")>=0;
+      case "t100":return (c.tags||[]).indexOf("한국관광100선")>=0;
+      case "done":return !!c.visited;
+      case "no":return c.review==="no";
+    }
+    return true;
+  }
+  function render(){
+    renderTabs();
+    var list=state.cards.filter(tabFilter).slice().sort(function(a,b){return (b.stars||0)-(a.stars||0);});
+    $("grid").innerHTML=list.length?list.map(function(c){return cardHTML(c);}).join(''):'<div class="empty" style="grid-column:1/-1">이 조건에 맞는 카드가 없어요.</div>';
+    var pendN=state.cards.filter(function(c){return c.review==="pending";}).length;
+    $("reviewBar").classList.toggle("show",pendN>0);
+    $("reviewMsg").textContent="📝 검토 대기 카드 "+pendN+"장이 있어요. 👍 넣기를 누른 카드만 뽑기에 들어가요.";
+    $("count").textContent="카드 "+list.length+"장 / 전체 "+state.cards.length+"장";
+  }
+
+  $("goReview").addEventListener("click",function(){tab="review";render();$("tabs").scrollIntoView({behavior:"smooth"});});
+  $("okAll").addEventListener("click",function(){state.cards.forEach(function(c){if(c.review==="pending")c.review="ok";});render();queueSave();});
+  // draw
+  $("drawBtn").addEventListener("click",function(){
+    var m=+fMonth.value||0, d=$("fDur").value, t=$("fTrans").value, v=$("fVisited").value;
+    var pool=state.cards.filter(function(c){
+      if(m&&c.months.indexOf(m)<0)return false;
+      if(d&&c.dur!==d)return false;
+      if(t&&c.best!==t)return false;
+      if(v==="exclude"&&c.visited)return false;
+      if(c.review&&c.review!=="ok")return false;
+      return true;
+    });
+    var stage=$("stage");
+    if(!pool.length){stage.innerHTML='<div class="placeholder">조건에 맞는 카드가 없어요.<br>조건을 조금 풀어보거나 새 카드를 만들어 주세요.</div>';return;}
+    stage.innerHTML='<div class="placeholder"><div class="shuffle">🎴</div></div>';
+    $("drawBtn").disabled=true;
+    setTimeout(function(){
+      var pick=pool[Math.floor(Math.random()*pool.length)];
+      stage.innerHTML='<div class="flip big" style="width:100%">'+cardHTML(pick,{noActions:true})+'</div>';
+      $("drawBtn").disabled=false;
+      $("drawBtn").textContent="🎲 다시 뽑기 ("+pool.length+"장 중)";
+    },700);
+  });
+
+  // tabs & card actions
+  document.addEventListener("click",function(e){
+    var tb=e.target.closest("[data-tab]");
+    if(tb){tab=tb.getAttribute("data-tab");render();return;}
+    var ab=e.target.closest("[data-act]");
+    if(ab){
+      var id=ab.getAttribute("data-id");var c=state.cards.find(function(x){return x.id===id;});
+      if(!c)return;
+      var act=ab.getAttribute("data-act");
+      if(act==="visit"){c.visited=!c.visited;render();queueSave();}
+      else if(act==="ok"||act==="no"){c.review=act;render();queueSave();}
+      else openModal(c);
+    }
+  });
+
+  // modal
+  var mSel=[], cSel=COLORS[0];
+  function renderMonthPick(){
+    $("iMonths").innerHTML=Array.from({length:12},function(_,i){var m=i+1;return '<button type="button" class="'+(mSel.indexOf(m)>=0?'on':'')+'" data-m="'+m+'">'+m+'월</button>';}).join('')+
+      '<button type="button" data-m="all" style="width:auto;padding:5px 10px">사계절</button>';
+  }
+  function renderColorPick(){
+    $("iColors").innerHTML=COLORS.slice(0,8).map(function(c){return '<button type="button" class="'+(c===cSel?'on':'')+'" data-c="'+c+'" style="background:'+c+'" aria-label="색상"></button>';}).join('');
+  }
+  $("iMonths").addEventListener("click",function(e){
+    var b=e.target.closest("[data-m]");if(!b)return;
+    var v=b.getAttribute("data-m");
+    if(v==="all"){mSel=mSel.length===12?[]:[1,2,3,4,5,6,7,8,9,10,11,12];}
+    else{v=+v;var i=mSel.indexOf(v);if(i>=0)mSel.splice(i,1);else mSel.push(v);}
+    renderMonthPick();
+  });
+  $("iColors").addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(!b)return;cSel=b.getAttribute("data-c");renderColorPick();});
+
+  function openModal(c){
+    editingId=c?c.id:null;
+    $("mTitle").textContent=c?"카드 수정하기":"새 카드 만들기";
+    $("iEmoji").value=c?c.emoji:"";
+    $("iName").value=c?c.name:"";
+    $("iRegion").value=c?c.region:"";
+    $("iBest").value=c&&c.best?c.best:"자동차";
+    $("iCar").value=c?(c.car||""):"";
+    $("iKtx").value=c?(c.ktx||""):"";
+    $("iFare").value=c&&c.fare?c.fare:"";
+    $("iWhy").value=c?(c.why||""):"";
+    $("iStars").value=String(c&&c.stars?c.stars:3);
+    $("iPhoto").value=c?(c.photo||""):"";
+    $("iScene").value=c&&c.scene?c.scene:"mtn";
+    $("iCarRoute").value=c?(c.carRoute||""):"";
+    $("iTrainRoute").value=c?(c.trainRoute||""):"";
+    $("iDur").value=c?c.dur:"1박 2일";
+    $("iDo").value=c?(c.do||[]).join("\n"):"";
+    $("iEat").value=c?c.eat:"";
+    $("iMemo").value=c?c.memo:"";
+    mSel=c?c.months.slice():[curMonth];
+    cSel=c?c.color:COLORS[state.cards.length%8];
+    $("mDelete").style.display=c?"":"none";
+    $("mErr").textContent="";
+    renderMonthPick();renderColorPick();
+    $("modalBg").classList.add("show");
+    setTimeout(function(){$("iName").focus();},30);
+  }
+  function closeModal(){$("modalBg").classList.remove("show");}
+  $("addBtn").addEventListener("click",function(){openModal(null);});
+  $("mCancel").addEventListener("click",closeModal);
+  $("modalBg").addEventListener("click",function(e){if(e.target===this)closeModal();});
+  $("mSave").addEventListener("click",function(){
+    var name=$("iName").value.trim();
+    if(!name){$("mErr").textContent="여행지 이름을 입력해 주세요.";return;}
+    if(!mSel.length){$("mErr").textContent="추천 시기를 한 달 이상 골라 주세요.";return;}
+    var data={
+      emoji:$("iEmoji").value.trim()||"📍",name:name,region:$("iRegion").value.trim(),
+      best:$("iBest").value,car:$("iCar").value.trim(),ktx:$("iKtx").value.trim(),
+      fare:parseInt(($("iFare").value||"").replace(/[^0-9]/g,""),10)||0,why:$("iWhy").value.trim(),stars:+$("iStars").value,photo:$("iPhoto").value.trim(),scene:$("iScene").value,
+      carRoute:$("iCarRoute").value.trim(),trainRoute:$("iTrainRoute").value.trim(),
+      dur:$("iDur").value,
+      months:mSel.slice().sort(function(a,b){return a-b;}),color:cSel,
+      do:$("iDo").value.split(/\n/).map(function(s){return s.trim();}).filter(Boolean),
+      eat:$("iEat").value.trim(),memo:$("iMemo").value.trim()
+    };
+    if(editingId){var c=state.cards.find(function(x){return x.id===editingId;});Object.assign(c,data);c.userEdited=true;}
+    else{data.id="c"+Date.now().toString(36);data.visited=false;data.review="ok";data.tags=[];state.cards.unshift(data);}
+    closeModal();render();queueSave();
+  });
+  $("mDelete").addEventListener("click",function(){$("confirmBg").classList.add("show");});
+  $("cNo").addEventListener("click",function(){$("confirmBg").classList.remove("show");});
+  $("cYes").addEventListener("click",function(){
+    state.cards=state.cards.filter(function(x){return x.id!==editingId;});
+    $("confirmBg").classList.remove("show");closeModal();render();queueSave();
+  });
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeModal();$("confirmBg").classList.remove("show");}});
+
+  // ---- saving: rebuild the full document from state and publish ----
+  function buildDoc(){
+    var styleText=document.getElementById("app-style").textContent;
+    var scriptText=document.getElementById("app-script").textContent;
+    var json=JSON.stringify(state).replace(/</g,"\\u003c");
+    var SC="<"+"/script>";
+    return "<!DOCTYPE html>\n<html lang=\"ko\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>여행 카드 뽑기</title>\n"+
+      "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link href=\"https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap\" rel=\"stylesheet\">\n"+
+      "<style id=\"app-style\">"+styleText+"</style>\n</head>\n<body>\n"+BODY_SHELL+
+      "\n<script type=\"application/json\" id=\"state\">"+json+SC+
+      "\n<script id=\"app-script\">"+scriptText+SC+"\n</body>\n</html>\n";
+  }
+  function setStatus(t){$("status").textContent=t;}
+  function queueSave(){
+    if(OFFLINE){try{localStorage.setItem(LSKEY,JSON.stringify(state));setStatus("💾 이 브라우저에 저장됨");}catch(e){setStatus("⚠️ 이 브라우저에서는 저장할 수 없어요.");}return;}
+    if(canSave===false){setStatus("⚠️ 이 화면에서는 변경 내용이 저장되지 않아요 (보기 전용).");return;}
+    setStatus("저장 대기 중…");
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(doSave,1200);
+  }
+  function doSave(){
+    if(!artifactApi){setStatus("⚠️ 저장 기능에 연결되지 않아 변경 내용이 저장되지 않아요.");return;}
+    if(saving){queueSave();return;}
+    saving=true;setStatus("저장 중…");
+    Promise.resolve(artifactApi.publish(buildDoc())).then(function(){setStatus("✓ 저장됨");})
+    .catch(function(err){
+      var msg=(err&&(err.code||err.message))||"";
+      if(/not_granted|not_writer/.test(msg)){canSave=false;setStatus("⚠️ 보기 전용이라 저장할 수 없어요.");}
+      else if(/conflict/.test(msg)){setStatus("다른 화면의 변경 내용으로 새로고침돼요.");}
+      else setStatus("⚠️ 저장에 실패했어요. 잠시 뒤 다시 시도해 주세요.");
+    }).then(function(){saving=false;});
+  }
+
+  // capture the static body shell (everything before the state script) once, before any rendering
+  (function(){
+    var parts=[];var n=document.body.firstChild;
+    while(n&&n!==stateEl){
+      if(n.nodeType===1)parts.push(n.outerHTML);else if(n.nodeType===3)parts.push(n.textContent.replace(/[<>&]/g,""));
+      n=n.nextSibling;
+    }
+    BODY_SHELL=parts.join("");
+  })();
+
+  var OFFLINE=true; // 앱 버전: 기록은 이 기기에 저장
+  var LSKEY="trip-cards-state-v1";
+  if(OFFLINE){
+    try{var saved=localStorage.getItem(LSKEY);if(saved){var o=JSON.parse(saved);if(o&&o.cards){
+      // 새 버전 파일의 카드 정보는 유지하고, 내가 바꾼 내용(넣기/빼기·다녀옴·직접 수정)은 이어받기
+      var byId={};state.cards.forEach(function(c){byId[c.id]=c;});
+      o.cards.forEach(function(sc){var nc=byId[sc.id];
+        if(!nc){state.cards.unshift(sc);return;}
+        nc.review=sc.review;nc.visited=sc.visited;
+        if(sc.userEdited){Object.keys(sc).forEach(function(k){if(sc[k]!==undefined&&k!=="mark")nc[k]=sc[k];});}
+      });
+    }}}catch(e){}
+  }
+  render();
+  if(OFFLINE)setStatus("💾 내 기록(넣기/빼기·다녀옴·수정)은 이 기기에 저장돼요.");
+
+  if(window.claude&&typeof window.claude.use==="function"){
+    window.claude.use("artifact").then(function(a){artifactApi=a;if(!a){canSave=false;}})
+    .catch(function(){canSave=false;});
+  }else{canSave=false;}
+})();
+</script>
+<script id="pwa-script">
+(function(){
+  if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+  var deferred=null,btn=document.getElementById("installBtn");
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;if(btn)btn.style.display="";});
+  if(btn)btn.addEventListener("click",function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(){deferred=null;btn.style.display="none";});});
+  window.addEventListener("appinstalled",function(){if(btn)btn.style.display="none";});
+})();
+</script>
+</body>
+</html>
