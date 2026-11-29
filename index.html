@@ -176,7 +176,9 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
 .logitem .em{font-size:22px;line-height:1.1}
 .logitem small{display:block;color:var(--sub);font-size:12px}
 .logitem .st{color:#e0a400;letter-spacing:1px}
+.starlab{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub);font-weight:500}
 .starpick{display:flex;gap:4px}
+.starpick button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-width:44px;min-height:44px}
 .starpick button{border:none;background:none;font-size:28px;color:#d9d4ca;padding:0 2px}
 .starpick button.on{color:#f2b600}
 .wxday{display:grid;grid-template-columns:70px 34px 1fr auto;gap:8px;align-items:center;padding:7px 2px;border-bottom:1px solid #f0ebe3;font-size:14px}
@@ -290,8 +292,8 @@ body.dark .gchips span.on{background:#1f3327;color:#bfe5cb}
       <label class="full">열차 이용 방법<input id="iTrainRoute" placeholder="예: 강릉역 하차 → 버스 20분"></label>
       <label class="full">이동수단 고른 이유<input id="iWhy" placeholder="예: KTX가 1시간 빨라요"></label>
       <label>추천 기간<select id="iDur"><option>당일치기</option><option>1박 2일</option><option>2박 3일</option></select></label>
-      <label>카드 색<div class="colors" id="iColors"></div></label>
-      <label class="full">추천 시기 (월 선택)<div class="mpick" id="iMonths"></div></label>
+      <div class="starlab">카드 색<div class="colors" id="iColors"></div></div>
+      <div class="full starlab">추천 시기 (월 선택)<div class="mpick" id="iMonths"></div></div>
       <label class="full">꼭 보고·해볼 것<textarea id="iDo" placeholder="한 줄에 하나씩"></textarea></label>
       <label class="full">먹어볼 것<input id="iEat" placeholder="예: 초당순두부, 장칼국수"></label>
       <label class="full">메모<textarea id="iMemo" placeholder="예약 팁, 같이 갈 사람 등"></textarea></label>
@@ -337,7 +339,7 @@ body.dark .gchips span.on{background:#1f3327;color:#bfe5cb}
     <div class="form">
       <label>가는 날<input type="date" id="vDate"></label>
       <label>오는 날 <span id="vNights" style="color:var(--navy);font-weight:700"></span><input type="date" id="vEnd"></label>
-      <label class="full">내 별점<div class="starpick" id="vStars"></div></label>
+      <div class="full starlab">내 별점 <span class="est">(같은 별을 한 번 더 누르면 지워져요)</span><div class="starpick" id="vStars"></div></div>
       <label class="full">한 줄 기록<textarea id="vNote" placeholder="예: 해 질 녘 갈대밭이 최고. 꼬막정식 맛집은 줄이 길었음"></textarea></label>
     </div>
     <div class="foot"><button class="btn danger" id="vUndo" style="margin-right:auto">다녀옴 취소</button><button class="btn" id="vCancel">닫기</button><button class="btn primary" id="vSave">저장</button></div>
