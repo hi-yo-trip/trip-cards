@@ -97,6 +97,15 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
 .move .pick{font-size:14px;font-weight:900;color:var(--navy);margin-bottom:3px}
 .move .alt{margin-top:5px;display:flex;flex-direction:column;gap:1px;color:#555b68}
 .move .alt span.win{color:var(--navy);font-weight:700}
+.exrow{margin-top:12px}
+.exbtn{font-family:inherit;font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer}
+.exbtn.on{background:#fff;color:var(--navy)}
+.expanel{display:none;margin-top:10px;background:rgba(255,255,255,.08);border-radius:12px;padding:10px}
+.expanel.show{display:block}
+.exhint{font-size:12px;color:#c9d2e6;margin-bottom:8px}
+.exchips{display:flex;flex-wrap:wrap;gap:6px}
+.exchips button{font-family:inherit;font-size:13px;border:1px solid rgba(255,255,255,.4);background:#fff;color:var(--ink);border-radius:999px;padding:6px 11px;cursor:pointer}
+.exchips button.off{background:transparent;color:#c9d2e6;text-decoration:line-through;border-color:rgba(255,255,255,.25)}
 .searchrow{margin:0 0 12px}
 .searchrow input{width:100%;font-family:inherit;font-size:15px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#fff}
 .iosbar{display:none;gap:12px;align-items:center;justify-content:space-between;background:#eef3ff;border:1px solid #cdd8f5;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:13.5px;line-height:1.6}
@@ -164,6 +173,8 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
           <option value="exclude">빼고 뽑기</option><option value="include">포함</option>
         </select></label>
       </div>
+      <div class="exrow"><button type="button" class="exbtn" id="exBtn">🚫 제외 지역 <span id="exCount"></span></button></div>
+      <div class="expanel" id="exPanel"><div class="exhint">뽑기와 카드 목록에서 뺄 지역을 누르세요. 다시 누르면 포함돼요.</div><div class="exchips" id="exChips"></div></div>
       <button class="bigbtn" id="drawBtn">🎲 여행 카드 뽑기</button>
     </div>
     <div class="stage" id="stage"><div class="placeholder">여기에 뽑힌 카드가 나타나요</div></div>
@@ -312,6 +323,21 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
     {id:"changwon",name:"창원",lat:35.228,lng:128.681,st:"창원중앙역"},
     {id:"here",name:"📍 현재 위치",lat:null,lng:null,st:null}
   ];
+  var GROUPS=[
+    {id:"capital",name:"서울·인천·경기",pre:["서울","인천","경기"]},
+    {id:"gangwon",name:"강원",pre:["강원"]},
+    {id:"chungbuk",name:"충북",pre:["충북"]},
+    {id:"chungnam",name:"충남·대전·세종",pre:["충남","대전","세종"]},
+    {id:"jeonbuk",name:"전북",pre:["전북"]},
+    {id:"jeonnam",name:"전남·광주",pre:["전남","광주"]},
+    {id:"gyeongbuk",name:"경북·대구",pre:["경북","대구"]},
+    {id:"gyeongnam",name:"경남·부산·울산",pre:["경남","부산","울산"]},
+    {id:"jeju",name:"제주",pre:["제주"]}
+  ];
+  function groupOf(c){var r=(c.region||"").trim();for(var i=0;i<GROUPS.length;i++){for(var j=0;j<GROUPS[i].pre.length;j++){if(r.indexOf(GROUPS[i].pre[j])===0)return GROUPS[i].id;}}return "etc";}
+  var EXKEY="trip-cards-exclude",excluded=[];
+  try{excluded=JSON.parse(localStorage.getItem(EXKEY)||"[]")||[];}catch(e){excluded=[];}
+  function isExcluded(c){return excluded.indexOf(groupOf(c))>=0;}
   var OKEY="trip-cards-origin";
   var origin=ORIGINS[0];
   try{var so=JSON.parse(localStorage.getItem(OKEY)||"null");if(so&&so.id){var f=ORIGINS.find(function(o){return o.id===so.id;});if(f){origin=f;if(f.id==="here"&&so.lat){f.lat=so.lat;f.lng=so.lng;}else if(f.id==="here"){origin=ORIGINS[0];}}}}catch(e){}
@@ -652,12 +678,15 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
   function render(){
     renderTabs();
     var qv=($("q").value||"").trim().toLowerCase();
-    var list=state.cards.filter(tabFilter).filter(function(c){if(!qv)return true;return [c.name,c.region,c.eat,c.memo,(c.do||[]).join(" "),(c.tags||[]).join(" "),c.navi].join(" ").toLowerCase().indexOf(qv)>=0;}).slice().sort(function(a,b){return (b.stars||0)-(a.stars||0);});
+    var exN=state.cards.filter(function(c){return tabFilter(c)&&isExcluded(c);}).length;
+    var list=state.cards.filter(tabFilter).filter(function(c){return !isExcluded(c);}).filter(function(c){if(!qv)return true;return [c.name,c.region,c.eat,c.memo,(c.do||[]).join(" "),(c.tags||[]).join(" "),c.navi].join(" ").toLowerCase().indexOf(qv)>=0;}).slice().sort(function(a,b){return (b.stars||0)-(a.stars||0);});
     $("grid").innerHTML=list.length?list.map(function(c){return cardHTML(c);}).join(''):'<div class="empty" style="grid-column:1/-1">이 조건에 맞는 카드가 없어요.</div>';
     var pendN=state.cards.filter(function(c){return c.review==="pending";}).length;
     $("reviewBar").classList.toggle("show",pendN>0);
     $("reviewMsg").textContent="📝 검토 대기 카드 "+pendN+"장이 있어요. 👍 넣기를 누른 카드만 뽑기에 들어가요.";
-    $("count").textContent="카드 "+list.length+"장 / 전체 "+state.cards.length+"장";
+    $("exCount").textContent=excluded.length?"("+excluded.length+"곳)":"";
+    $("exBtn").classList.toggle("on",excluded.length>0);
+    $("count").textContent=(exN?"제외 지역 "+exN+"장 숨김 · ":"")+"카드 "+list.length+"장 / 전체 "+state.cards.length+"장";
   }
 
   var fO=$("fOrigin");
@@ -676,6 +705,10 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
     }else apply();
   });
   $("q").addEventListener("input",function(){render();});
+  function renderEx(){$("exChips").innerHTML=GROUPS.map(function(g){var n=state.cards.filter(function(c){return groupOf(c)===g.id;}).length;return '<button type="button" data-ex="'+g.id+'" class="'+(excluded.indexOf(g.id)>=0?'off':'')+'">'+g.name+' '+n+'</button>';}).join("");}
+  renderEx();
+  $("exBtn").addEventListener("click",function(){$("exPanel").classList.toggle("show");});
+  $("exChips").addEventListener("click",function(e){var b=e.target.closest("[data-ex]");if(!b)return;var id=b.getAttribute("data-ex"),i=excluded.indexOf(id);if(i>=0)excluded.splice(i,1);else excluded.push(id);try{localStorage.setItem(EXKEY,JSON.stringify(excluded));}catch(err){}renderEx();render();});
   document.addEventListener("click",function(e){
     var sb=e.target.closest("[data-share]");if(!sb)return;
     var c=state.cards.find(function(x){return x.id===sb.getAttribute("data-share");});if(!c)return;
@@ -698,6 +731,7 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
       if(t){var ti=travelInfo(c);if(!(ti.best===t||(t==="KTX"&&ti.ktxHint)))return false;}
       if(v==="exclude"&&c.visited)return false;
       if(c.review&&c.review!=="ok")return false;
+      if(isExcluded(c))return false;
       return true;
     });
     var stage=$("stage");

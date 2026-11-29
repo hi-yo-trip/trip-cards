@@ -1,5 +1,5 @@
 // 여행 카드 뽑기 - 오프라인 지원 (앱 파일을 휴대폰에 저장해 두고 인터넷 없이 열기)
-const CACHE = "trip-cards-v2";
+const CACHE = "trip-cards-v3";
 const FILES = ["./", "./index.html", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 self.addEventListener("install", e => {
