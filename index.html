@@ -106,6 +106,18 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
 .exchips{display:flex;flex-wrap:wrap;gap:6px}
 .exchips button{font-family:inherit;font-size:13px;border:1px solid rgba(255,255,255,.4);background:#fff;color:var(--ink);border-radius:999px;padding:6px 11px;cursor:pointer}
 .exchips button.off{background:transparent;color:#c9d2e6;text-decoration:line-through;border-color:rgba(255,255,255,.25)}
+.packsec{margin:12px 0 4px;font-size:13px;font-weight:700;color:var(--navy)}
+.packsec.warn{color:#b3261e}
+.packitem{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #f0ebe3;font-size:14.5px;cursor:pointer}
+.packitem input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.packitem.done span{color:var(--sub);text-decoration:line-through}
+.packitem .del{margin-left:auto;border:none;background:none;color:var(--sub);font-size:16px;cursor:pointer}
+.todo{background:#fff4f2;border-radius:10px;padding:9px 11px;font-size:13.5px;color:#7a2318;margin-top:6px}
+.packadd{display:flex;gap:8px;margin-top:14px}
+.packadd input{flex:1;font-family:inherit;font-size:14px;padding:9px 10px;border-radius:10px;border:1px solid var(--line)}
+.packprog{font-size:12.5px;color:var(--sub);margin-top:2px}
+.foodchip{display:inline-block;margin:3px 4px 0 0;font-size:13px;color:var(--ink);text-decoration:none;background:#fff6e8;border:1px solid #f3dfbd;border-radius:999px;padding:3px 10px}
+.foodchip:hover{background:#ffeccc}
 .searchrow{margin:0 0 12px}
 .searchrow input{width:100%;font-family:inherit;font-size:15px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#fff}
 .iosbar{display:none;gap:12px;align-items:center;justify-content:space-between;background:#eef3ff;border:1px solid #cdd8f5;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:13.5px;line-height:1.6}
@@ -139,6 +151,67 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
 .modal .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .err{color:#b3261e;font-size:12px;margin-top:8px;min-height:16px}
 
+
+.wxchk{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:#fff;cursor:pointer}
+.wxchk input{width:18px;height:18px;accent-color:var(--accent)}
+.sunrow{font-size:12.5px;color:#5a4a2a;background:#fff8ea;border-radius:10px;padding:6px 10px}
+.infodate{font-size:11px;color:var(--sub);border-top:1px dashed var(--line);padding-top:6px;margin-top:auto}
+.mylog{font-size:13px;background:#eef8f1;border-radius:10px;padding:7px 10px;color:#245c3a}
+.chip.mine{background:#efe9ff;color:#5b3fb0;font-weight:700}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font-family:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;font-size:14px}
+.seg button.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.setsec{margin:16px 0 6px;font-size:14px;font-weight:700;color:var(--navy)}
+.sethint{font-size:12.5px;color:var(--sub);line-height:1.6;margin-top:6px}
+.impbox{display:none;margin-top:10px;background:#fff7e3;border:1px solid #f1dfae;border-radius:12px;padding:10px 12px;font-size:13.5px}
+.impbox.show{display:block}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.stat div{flex:1;min-width:120px;background:#f4f6fb;border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:22px;color:var(--navy)}
+.stat span{font-size:12px;color:var(--sub)}
+.gchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.gchips span{font-size:12.5px;border-radius:999px;padding:4px 10px;background:#f3efe8;color:#4a4d55}
+.gchips span.on{background:#e3efe4;color:#2d6a3e;font-weight:700}
+.logitem{display:flex;gap:10px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid #f0ebe3;font-size:14px}
+.logitem .em{font-size:22px;line-height:1.1}
+.logitem small{display:block;color:var(--sub);font-size:12px}
+.logitem .st{color:#e0a400;letter-spacing:1px}
+.starpick{display:flex;gap:4px}
+.starpick button{border:none;background:none;font-size:28px;color:#d9d4ca;padding:0 2px}
+.starpick button.on{color:#f2b600}
+.wxday{display:grid;grid-template-columns:70px 34px 1fr auto;gap:8px;align-items:center;padding:7px 2px;border-bottom:1px solid #f0ebe3;font-size:14px}
+.wxday .ic{font-size:22px}
+.wxday .rain{font-size:12.5px;color:#2b6cb0;font-weight:700}
+.wxday.we{background:#fff8ea}
+.rtitem{padding:10px 2px;border-bottom:1px solid #f0ebe3;font-size:14px}
+.rtitem .nm{font-weight:900}
+.rtitem small{color:var(--sub)}
+.form .hide{display:none}
+body.fs-l .wrap,body.fs-l .modal{zoom:1.12}
+body.fs-xl .wrap,body.fs-xl .modal{zoom:1.25}
+body.dark{--bg:#15171c;--ink:#e8e9ec;--sub:#a3a8b3;--line:#343844;--card:#1f222a;--navy:#2c4271}
+body.dark .btn,body.dark .tab,body.dark select,body.dark .searchrow input,body.dark .modal,body.dark .empty,body.dark .seg button,body.dark .mpick button,body.dark .form input,body.dark .form textarea,body.dark .form select,body.dark .packadd input,body.dark .photo,body.dark .exchips button{background:#1f222a;color:var(--ink);border-color:var(--line)}
+body.dark .tab.on{background:#e8e9ec;color:#15171c}
+body.dark .seg button.on{background:#3c5a98;border-color:#3c5a98;color:#fff}
+body.dark .btn.primary{background:var(--accent);color:#fff}
+body.dark .btn.navy{background:#3c5a98;border-color:#3c5a98;color:#fff}
+body.dark .card{border-color:#2a2e38}
+body.dark .move,body.dark .stat div{background:#262b36;color:#cfd3dc}
+body.dark .move .pick,body.dark .move .alt span.win,body.dark .setsec,body.dark .packsec,body.dark .stat b{color:#9db8f2}
+body.dark .chip{background:#2a2e38;color:#cfd3dc}
+body.dark .sunrow{background:#2e2a20;color:#e9d9b0}
+body.dark .mylog{background:#1f3327;color:#bfe5cb}
+body.dark .foodchip{background:#2e2a20;color:#f0e2c4;border-color:#4a4030}
+body.dark .reviewbar,body.dark .impbox{background:#2e2a20;border-color:#4a4030}
+body.dark .iosbar{background:#1f2738;border-color:#33405c}
+body.dark .packitem,body.dark .logitem,body.dark .wxday,body.dark .rtitem{border-color:#2a2e38}
+body.dark .wxday.we{background:#2a271f}
+body.dark .todo{background:#3a2220;color:#f2c3bc}
+body.dark .months span{background:#343844}
+body.dark .months span.on{background:var(--accent)}
+body.dark .gchips span{background:#2a2e38;color:#cfd3dc}
+body.dark .gchips span.on{background:#1f3327;color:#bfe5cb}
+
 @media (max-width:760px){
   .draw{grid-template-columns:1fr}
   .form{grid-template-columns:1fr}
@@ -150,9 +223,11 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
 <div class="wrap">
   <header class="top">
     <h1>🎴 여행 카드 뽑기<small id="subTitle">출발지를 고르면 이동 시간이 맞춰져요</small></h1>
-    <div style="display:flex;gap:8px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn primary" id="installBtn" style="display:none">📲 앱 설치</button>
       <button class="btn navy" id="addBtn">＋ 새 카드 만들기</button>
+      <button class="btn" id="logBtn">📒 여행 기록</button>
+      <button class="btn" id="setBtn">⚙️ 설정</button>
     </div>
   </header>
 
@@ -169,12 +244,16 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
         <label>추천 이동<select id="fTrans">
           <option value="">상관없음</option><option>자동차</option><option>KTX</option><option>비행기</option>
         </select></label>
+        <label>편도 시간<select id="fTime">
+          <option value="">상관없음</option><option value="1">1시간 이내</option><option value="2">2시간 이내</option><option value="3">3시간 이내</option><option value="4">4시간 이내</option>
+        </select></label>
         <label>다녀온 곳<select id="fVisited">
           <option value="exclude">빼고 뽑기</option><option value="include">포함</option>
         </select></label>
       </div>
       <div class="exrow"><button type="button" class="exbtn" id="exBtn">🚫 제외 지역 <span id="exCount"></span></button></div>
       <div class="expanel" id="exPanel"><div class="exhint">뽑기와 카드 목록에서 뺄 지역을 누르세요. 다시 누르면 포함돼요.</div><div class="exchips" id="exChips"></div></div>
+      <label class="wxchk"><input type="checkbox" id="fWx"> ☀️ 이번 주말 비 소식 없는 곳만 <span class="est" style="color:#c9d2e6">(인터넷 필요)</span></label>
       <button class="bigbtn" id="drawBtn">🎲 여행 카드 뽑기</button>
     </div>
     <div class="stage" id="stage"><div class="placeholder">여기에 뽑힌 카드가 나타나요</div></div>
@@ -199,6 +278,7 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
       <label>이모지<input id="iEmoji" maxlength="4" placeholder="🌊"></label>
       <label>여행지 이름 *<input id="iName" placeholder="예: 강릉"></label>
       <label class="full">지역<input id="iRegion" placeholder="예: 강원 강릉시"></label>
+      <label class="full" id="iNearRow">어디쯤인가요? (이동 시간·날씨·일몰 계산용)<select id="iNear"></select></label>
       <label>추천 이동<select id="iBest"><option>자동차</option><option>KTX</option><option>비행기</option></select></label>
       <label>자동차 시간<input id="iCar" placeholder="약 2시간 30분"></label>
       <label>KTX (도착역·시간)<input id="iKtx" placeholder="강릉역 약 2시간"></label>
@@ -222,6 +302,60 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
       <button class="btn" id="mCancel">취소</button>
       <button class="btn primary" id="mSave">저장</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="packBg">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="packTitle">🎒 준비물</h3>
+    <div id="packBody"></div>
+    <div class="packadd"><input id="packNew" placeholder="내 준비물 추가 (예: 카메라)"><button class="btn navy" id="packAddBtn">추가</button></div>
+    <div class="foot"><button class="btn" id="packReset" style="margin-right:auto">체크 모두 풀기</button><button class="btn primary" id="packClose">닫기</button></div>
+  </div>
+</div>
+
+
+<div class="modal-bg" id="setBg">
+  <div class="modal">
+    <h3>⚙️ 설정</h3>
+    <div class="setsec">글자 크기</div>
+    <div class="seg" id="segFs"><button data-fs="m">보통</button><button data-fs="l">크게</button><button data-fs="xl">아주 크게</button></div>
+    <div class="setsec">화면</div>
+    <div class="seg" id="segTh"><button data-th="light">☀️ 밝게</button><button data-th="dark">🌙 어둡게</button><button data-th="auto">📱 휴대폰 설정 따라가기</button></div>
+    <div class="setsec">기록 백업·옮기기</div>
+    <div class="sethint">넣기·빼기, 다녀온 곳, 여행 기록, 준비물 체크, 내가 만든 카드, 출발지·제외 지역 설정이 <b>이 폰에만</b> 저장돼요. 폰을 바꾸거나 브라우저 기록을 지우면 사라지니 <b>가끔 파일로 내보내 두세요.</b><br><span id="lastBk"></span></div>
+    <div class="seg" style="margin-top:10px"><button id="bkSave">📤 파일로 저장</button><button id="bkShare" style="display:none">💬 카톡·메일로 보내기</button><button id="bkLoad">📥 파일 불러오기</button></div>
+    <input type="file" id="bkFile" accept=".json,application/json" style="display:none">
+    <div class="impbox" id="impBox"><div id="impMsg"></div><div class="seg" style="margin-top:8px"><button id="impYes" class="on">이 기록으로 바꾸기</button><button id="impNo">취소</button></div></div>
+    <div class="foot"><button class="btn primary" id="setClose">닫기</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="visitBg">
+  <div class="modal">
+    <h3 id="vTitle">✓ 다녀왔어요</h3>
+    <div class="form">
+      <label>다녀온 날<input type="date" id="vDate"></label>
+      <label>내 별점<div class="starpick" id="vStars"></div></label>
+      <label class="full">한 줄 기록<textarea id="vNote" placeholder="예: 해 질 녘 갈대밭이 최고. 꼬막정식 맛집은 줄이 길었음"></textarea></label>
+    </div>
+    <div class="foot"><button class="btn danger" id="vUndo" style="margin-right:auto">다녀옴 취소</button><button class="btn" id="vCancel">닫기</button><button class="btn primary" id="vSave">저장</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="logBg">
+  <div class="modal">
+    <h3>📒 나의 여행 기록</h3>
+    <div id="logBody"></div>
+    <div class="foot"><button class="btn primary" id="logClose">닫기</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="infoBg">
+  <div class="modal">
+    <h3 id="infoTitle"></h3>
+    <div id="infoBody"></div>
+    <div class="foot"><button class="btn primary" id="infoClose">닫기</button></div>
   </div>
 </div>
 
@@ -262,7 +396,7 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
     return '<article class="card'+(c.review==="no"?' no':'')+'">'+
       '<div class="pic">'+sceneSVG(c)+'<div class="stars" title="추천 점수 '+(c.stars||0)+'/5">'+starHTML(c.stars)+'</div></div>'+
       '<div class="band" style="background:'+esc(c.color||COLORS[0])+'">'+
-        (c.visited?'<span class="visited">✓ 다녀옴</span>':'')+
+        (c.visited?'<span class="visited">✓ 다녀옴'+(getLog(c.id).date?' '+esc(fmtDate(getLog(c.id).date)):'')+'</span>':'')+
         '<div class="emoji">'+esc(c.emoji||'📍')+'</div>'+
         '<div class="name">'+esc(c.name)+'</div>'+
         '<div class="region">'+esc(c.region)+'</div>'+
@@ -272,22 +406,29 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
           (c.review==="pending"?'<span class="chip pend">검토 대기</span>':'')+
           ((c.tags||[]).indexOf("국립공원")>=0?'<span class="chip np">⛰️ 국립공원</span>':'')+
           ((c.tags||[]).indexOf("청주")>=0?'<span class="chip home">🏠 우리 동네</span>':'')+
+          (c.mine?'<span class="chip mine">✏️ 내가 만든 카드</span>':'')+
           ((c.tags||[]).indexOf("필수 명소")>=0?'<span class="chip must">🇰🇷 필수 명소</span>':'')+
           ((c.tags||[]).indexOf("한국관광100선")>=0?'<span class="chip t100">🏅 관광 100선</span>':'')+
           (inSeason?'<span class="chip now">이번 달 추천</span>':'')+
           '<span class="chip">'+esc(c.dur)+'</span>'+
         '</div>'+
         moveHTML(c)+
+        sunHTML(c)+
         '<div class="linkrow">'+
           '<a class="photo" href="https://search.naver.com/search.naver?where=image&query='+encodeURIComponent(c.photo||c.name)+'" target="_blank" rel="noopener">📷 사진</a>'+
           '<a class="photo" href="https://map.kakao.com/link/search/'+encodeURIComponent(c.navi||c.name)+'" target="_blank" rel="noopener">🗺️ 카카오맵</a>'+
           '<a class="photo" href="https://map.naver.com/p/search/'+encodeURIComponent(c.navi||c.name)+'" target="_blank" rel="noopener">🧭 네이버지도</a>'+
+          '<button class="photo" data-pack="'+esc(c.id)+'">🎒 준비물</button>'+
+          (c.lat!=null?'<button class="photo" data-wx="'+esc(c.id)+'">🌤️ 날씨</button>':'')+
+          (c.lat!=null?'<button class="photo" data-home="'+esc(c.id)+'">🏠 귀갓길</button>':'')+
           '<button class="photo" data-share="'+esc(c.id)+'">💬 공유</button>'+
         '</div>'+
         months+
         (doList?'<div class="row"><b>꼭 보고·해볼 것</b>'+doList+'</div>':'')+
-        (c.eat?'<div class="row"><b>먹어볼 것</b>'+esc(c.eat)+'</div>':'')+
+        (c.eat?'<div class="row"><b>먹어볼 것 <span class="est">· 누르면 근처 맛집 검색</span></b>'+foodChips(c)+'</div>':'')+
         (c.memo?'<div class="row"><b>메모</b>'+esc(c.memo)+'</div>':'')+
+        logHTML(c)+
+        '<div class="infodate">'+(c.mine?'✏️ 직접 만든 카드예요':'ℹ️ 정보 확인: '+esc(c.checked||INFO_DATE)+' · 요금·운영시간은 바뀔 수 있으니 출발 전에 확인하세요')+'</div>'+
       '</div>'+
       (opts.noActions?'':'<div class="actions">'+
         (c.review==="pending"?
@@ -296,7 +437,7 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
         : c.review==="no"?
           '<button class="btn" data-act="ok" data-id="'+esc(c.id)+'">다시 넣기</button>'
         :
-          '<button class="btn" data-act="visit" data-id="'+esc(c.id)+'">'+(c.visited?'다녀옴 취소':'✓ 다녀왔어요')+'</button>')+
+          '<button class="btn" data-act="visit" data-id="'+esc(c.id)+'">'+(c.visited?'📒 기록 보기·수정':'✓ 다녀왔어요')+'</button>')+
         '<button class="btn" data-act="edit" data-id="'+esc(c.id)+'">수정</button>'+
       '</div>')+
     '</article>';
@@ -344,7 +485,7 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
   function hav(a,b,c,d){var R=6371,t=Math.PI/180,x=(c-a)*t,y=(d-b)*t,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*t)*Math.cos(c*t)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h));}
   function fmtH(h){var m=Math.max(10,Math.round(h*60/10)*10),H=Math.floor(m/60),M=m%60;return "약 "+(H?H+"시간":"")+(H&&M?" ":"")+(M?M+"분":"");}
   function travelInfo(c){
-    if(origin.curated||c.lat==null||origin.lat==null){return {best:c.best,why:c.why,car:c.car,ktx:c.ktx,fare:c.fare,carRoute:c.carRoute,trainRoute:c.trainRoute,est:false};}
+    if((origin.curated&&!(c.mine&&!c.car&&!c.ktx))||c.lat==null||origin.lat==null){return {best:c.best,why:c.why,car:c.car,ktx:c.ktx,fare:c.fare,carRoute:c.carRoute,trainRoute:c.trainRoute,est:false};}
     var d=hav(origin.lat,origin.lng,c.lat,c.lng);
     if(c.best==="비행기"){return {best:"비행기",why:"가까운 공항에서 제주행 비행기를 타세요. 제주 안에서는 렌터카가 편해요.",est:true};}
     var carH=d*1.25/85+0.2, car=d<4?"아주 가까워요":fmtH(carH);
@@ -637,6 +778,135 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
     }
   }
 
+  function cityOf(c){var r=(c.region||"").split(/\s+/);var t=(r[1]||r[0]||"").split("·")[0];t=t.replace(/(특별자치시|특별자치도|광역시|특별시)$/,"");if(t.length>2)t=t.replace(/(시|군|구)$/,"");return t||c.name;}
+  function foodChips(c){var city=cityOf(c);return (c.eat||"").replace(/\([^)]*\)/g,"").split(/[,，]/).map(function(f){f=f.trim();if(!f)return "";return '<a class="foodchip" target="_blank" rel="noopener" href="https://map.naver.com/p/search/'+encodeURIComponent(city+" "+f)+'">🍜 '+esc(f)+'</a>';}).join("");}
+
+  // ---- 정보 확인일 ----
+  var INFO_DATE="2026년 11월";
+  function ym(){var d=new Date();return d.getFullYear()+"년 "+(d.getMonth()+1)+"월";}
+  function fmtDate(s){var p=String(s||"").split("-");return p.length===3?p[0].slice(2)+"."+(+p[1])+"."+(+p[2]):"";}
+  function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  // ---- 편도 시간 ----
+  function parseH(s){if(!s)return null;if(/아주 가까/.test(s))return 0.2;var a=/(\d+)\s*시간/.exec(s),b=/(\d+)\s*분/.exec(s);if(!a&&!b)return null;return (a?+a[1]:0)+(b?+b[1]/60:0);}
+  function hoursOf(c){var t=travelInfo(c);if(t.best==="비행기")return 3.5;if(t.best==="배")return 5;
+    var k=t.best==="KTX"?parseH(t.ktx):null;if(k!=null)k+=0.4;var car=parseH(t.car);
+    if(k!=null&&car!=null)return Math.min(k,car);return k!=null?k:car;}
+  // ---- 일출·일몰 (인터넷 없이 계산) ----
+  function sunTimes(lat,lng,date){
+    var rad=Math.PI/180,start=new Date(date.getFullYear(),0,1),doy=Math.floor((date-start)/864e5)+1;
+    var g=2*Math.PI/365*(doy-1);
+    var eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+    var dc=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+    var ha=Math.acos(Math.cos(90.833*rad)/(Math.cos(lat*rad)*Math.cos(dc))-Math.tan(lat*rad)*Math.tan(dc))/rad;
+    return {rise:720-4*(lng+ha)-eq+540,set:720-4*(lng-ha)-eq+540};
+  }
+  function hm(m){m=Math.round(m);return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");}
+  function sunHTML(c){
+    if(c.lat==null)return "";
+    var m=+($("fMonth")&&$("fMonth").value)||0,d=new Date(),label="오늘";
+    if(m&&m!==curMonth){d=new Date(d.getFullYear()+(m<curMonth?1:0),m-1,15);label=m+"월 중순";}
+    var s=sunTimes(c.lat,c.lng,d);
+    return '<div class="sunrow">🌅 일출 '+hm(s.rise)+' · 🌇 일몰 '+hm(s.set)+' <span class="est">('+label+' 기준)</span></div>';
+  }
+  // ---- 여행 기록 ----
+  var LOGKEY="trip-cards-log",logs={};
+  try{logs=JSON.parse(localStorage.getItem(LOGKEY)||"{}")||{};}catch(e){logs={};}
+  function getLog(id){return logs[id]||{};}
+  function saveLogs(){try{localStorage.setItem(LOGKEY,JSON.stringify(logs));}catch(e){}}
+  function logHTML(c){var l=getLog(c.id);if(!c.visited||(!l.stars&&!l.note))return "";
+    return '<div class="mylog">📒 <b>내 기록</b> '+(l.stars?'<span style="color:#e0a400">'+"★★★★★".slice(0,l.stars)+'</span> ':'')+esc(l.note||"")+'</div>';}
+  // ---- 날씨 (Open-Meteo, 무료) ----
+  var WXC={0:["☀️","맑음"],1:["🌤️","대체로 맑음"],2:["⛅","구름 조금"],3:["☁️","흐림"],45:["🌫️","안개"],48:["🌫️","안개"],51:["🌦️","약한 이슬비"],53:["🌦️","이슬비"],55:["🌧️","이슬비"],56:["🌧️","어는 비"],57:["🌧️","어는 비"],61:["🌧️","약한 비"],63:["🌧️","비"],65:["🌧️","강한 비"],66:["🌧️","어는 비"],67:["🌧️","어는 비"],71:["🌨️","약한 눈"],73:["🌨️","눈"],75:["❄️","많은 눈"],77:["🌨️","싸락눈"],80:["🌦️","소나기"],81:["🌧️","소나기"],82:["⛈️","강한 소나기"],85:["🌨️","눈 소나기"],86:["❄️","강한 눈 소나기"],95:["⛈️","뇌우"],96:["⛈️","뇌우·우박"],99:["⛈️","뇌우·우박"]};
+  var WXKEY="trip-weather-cache";
+  function wxCache(){try{var o=JSON.parse(localStorage.getItem(WXKEY)||"{}");return o&&o.t&&Date.now()-o.t<3*3600e3?o:{t:Date.now(),d:{}};}catch(e){return {t:Date.now(),d:{}};}}
+  function fetchWx(cards){
+    var cache=wxCache(),need=cards.filter(function(c){return c.lat!=null&&!cache.d[c.id];});
+    if(!need.length)return Promise.resolve(cache.d);
+    var url="https://api.open-meteo.com/v1/forecast?latitude="+need.map(function(c){return c.lat;}).join(",")+"&longitude="+need.map(function(c){return c.lng;}).join(",")+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=7";
+    return fetch(url).then(function(r){if(!r.ok)throw new Error("wx");return r.json();}).then(function(j){
+      var arr=Array.isArray(j)?j:[j];
+      need.forEach(function(c,i){var x=arr[i]&&arr[i].daily;if(x)cache.d[c.id]={time:x.time,code:x.weather_code,max:x.temperature_2m_max,min:x.temperature_2m_min,rain:x.precipitation_probability_max};});
+      try{localStorage.setItem(WXKEY,JSON.stringify(cache));}catch(e){}
+      return cache.d;
+    });
+  }
+  function weekendDates(){var d=new Date(),w=d.getDay(),out=[];function f(x){return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");}
+    if(w===0){out.push(f(d));}else{var s=new Date(d);s.setDate(d.getDate()+(6-w));out.push(f(s));var u=new Date(s);u.setDate(s.getDate()+1);out.push(f(u));}return out;}
+  var DOW=["일","월","화","수","목","금","토"];
+  function showWx(c){
+    openInfo("🌤️ "+c.name+" 날씨","<div class='sethint'>불러오는 중…</div>");
+    fetchWx([c]).then(function(d){var x=d[c.id];if(!x)throw new Error("none");
+      var h='<div class="sethint" style="margin:0 0 6px">'+esc(c.region)+' · 앞으로 7일 · 강수확률은 하루 중 가장 높은 값</div>';
+      x.time.forEach(function(t,i){var dt=new Date(t+"T00:00:00"),w=dt.getDay(),k=WXC[x.code[i]]||["🌡️",""];
+        h+='<div class="wxday'+(w===0||w===6?' we':'')+'"><span>'+(dt.getMonth()+1)+'/'+dt.getDate()+' ('+DOW[w]+')</span><span class="ic">'+k[0]+'</span><span>'+k[1]+' · '+Math.round(x.min[i])+'° / '+Math.round(x.max[i])+'°</span><span class="rain">☔ '+(x.rain[i]==null?'-':x.rain[i]+'%')+'</span></div>';});
+      var s=sunTimes(c.lat,c.lng,new Date());
+      h+='<div class="sethint">🌅 오늘 일출 '+hm(s.rise)+' · 🌇 일몰 '+hm(s.set)+'<br>날씨 정보: Open-Meteo (무료 예보 서비스) · 3시간마다 새로 받아와요</div>';
+      $("infoBody").innerHTML=h;
+    }).catch(function(){$("infoBody").innerHTML='<div class="sethint">날씨를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.<br>🌅 일출·일몰은 카드에서 인터넷 없이 볼 수 있어요.</div>';});
+  }
+  // ---- 귀갓길 ----
+  function showHome(c){
+    var t="🏠 "+c.name+" → "+origin.name.replace("📍 ","")+" 귀갓길";
+    if(origin.lat==null){openInfo(t,'<div class="sethint">출발지를 먼저 골라 주세요.</div>');return;}
+    var ti=travelInfo(c);
+    if(ti.best==="비행기"||ti.best==="배"){openInfo(t,'<div class="sethint">비행기나 배로 오가는 곳이라 귀갓길 추천이 없어요.</div>');return;}
+    var base=hav(c.lat,c.lng,origin.lat,origin.lng);
+    var list=state.cards.filter(function(x){return x.id!==c.id&&x.lat!=null&&x.review!=="no";}).map(function(x){
+      var a=hav(c.lat,c.lng,x.lat,x.lng),b=hav(x.lat,x.lng,origin.lat,origin.lng);return {x:x,a:a,b:b,det:a+b-base};
+    }).filter(function(o){return o.a>=8&&o.b>=10&&o.det<=Math.max(25,base*0.12);}).sort(function(p,q){return p.a-q.a;}).slice(0,6);
+    var h='<div class="sethint" style="margin:0 0 6px">돌아가는 길에서 크게 벗어나지 않는 카드예요. 거리로 계산한 대략치라 내비게이션으로 확인하세요.</div>';
+    if(!list.length)h+='<div class="sethint">가는 길에 등록된 카드가 없어요. 휴게소 맛집을 찾아보세요.</div>';
+    list.forEach(function(o){var x=o.x,more=o.det*1.4/75*60+10,mt="들렀다 가면 약 "+Math.round(more/10)*10+"분 더 (구경 시간 빼고)";
+      h+='<div class="rtitem"><div class="nm">'+esc(x.emoji||"📍")+' '+esc(x.name)+' <small>'+esc(x.region)+'</small></div><small>'+esc(c.name)+'에서 '+fmtH(o.a*1.25/85+0.1).replace("약 ","약 ")+' · '+mt+(x.visited?' · ✓ 다녀온 곳':'')+'</small>'+
+        (x.eat?'<div>'+foodChips(x)+'</div>':'')+'</div>';});
+    h+='<div style="margin-top:10px"><a class="foodchip" target="_blank" rel="noopener" href="https://map.naver.com/p/search/'+encodeURIComponent("휴게소 맛집")+'">🍜 고속도로 휴게소 맛집</a></div>';
+    openInfo(t,h);
+  }
+  function openInfo(t,b){$("infoTitle").textContent=t;$("infoBody").innerHTML=b;$("infoBg").classList.add("show");}
+  // ---- 준비물 ----
+  var BASE_PACK=["신분증","휴대폰 충전기·보조배터리","지갑·카드","편한 신발","물"];
+  function packFor(c){
+    var m=+($("fMonth")&&$("fMonth").value)||(new Date().getMonth()+1);
+    var winter=[12,1,2].indexOf(m)>=0, summer=[6,7,8].indexOf(m)>=0;
+    var sc=c.scene||"", txt=[c.name,(c.do||[]).join(" "),c.memo||""].join(" "), tags=c.tags||[];
+    var mountain=tags.indexOf("국립공원")>=0&&["sea","sunset","island"].indexOf(sc)<0||["mtn","snowmtn","autumn","duskmtn","valley"].indexOf(sc)>=0||/산행|등산|봉 |정상|능선|트레킹|코스/.test(txt);
+    var items=[];
+    function add(){for(var i=0;i<arguments.length;i++)if(items.indexOf(arguments[i])<0)items.push(arguments[i]);}
+    if(mountain){add("등산화","등산 스틱","물·간식 (행동식)","우비 또는 바람막이");}
+    if(mountain&&winter){add("아이젠","방한 장갑·모자","핫팩","여벌 양말");}
+    if(winter){add("패딩·목도리");}
+    if(summer){add("선크림","모자","모기 기피제");}
+    if(sc==="wetland"||/철새|흑두루미|탐조|가창오리/.test(txt)){add("쌍안경","따뜻한 외투");}
+    if(["sea","sunset","island","jeju","cablecar"].indexOf(sc)>=0||/해변|해수욕장|바다|섬/.test(txt)){add("바람막이","선글라스");}
+    var ti=travelInfo(c);
+    if(ti.best==="배"||sc==="island"||/배 시간|배로|여객선/.test(txt+(c.why||""))){add("멀미약");}
+    if(/일몰|노을|낙조|야경|일출|해 질|해질|군무|별/.test(txt)){add("손전등 (어두울 때 이동)");}
+    if(c.dur!=="당일치기"){add("세면도구","갈아입을 옷","상비약");}
+    if(ti.best==="비행기"){add("항공권 (모바일 탑승권)");}
+    if(ti.best==="KTX"||ti.ktxHint){add("KTX 승차권 (코레일 앱)");}
+    if(ti.best==="자동차"){add("운전면허증","하이패스 카드 잔액 확인");}
+    var todo=[];
+    if(c.memo&&/예약|확인|휴관|물때|결항|통제|필수|축제 기간/.test(c.memo))todo.push(c.memo);
+    (c.do||[]).forEach(function(d){if(/예약/.test(d))todo.push(d);});
+    if(ti.best==="배")todo.push("배 시간과 운항 여부를 선사에서 확인");
+    return {items:items,todo:todo};
+  }
+  var packId=null;
+  function packKey(id){return "trip-pack-"+id;}
+  function loadPack(id){try{return JSON.parse(localStorage.getItem(packKey(id))||'{"checked":[],"custom":[]}');}catch(e){return {checked:[],custom:[]};}}
+  function savePack(id,o){try{localStorage.setItem(packKey(id),JSON.stringify(o));}catch(e){}}
+  function renderPack(){
+    var c=state.cards.find(function(x){return x.id===packId;});if(!c)return;
+    var p=packFor(c),st=loadPack(packId);
+    function line(it,custom){var on=st.checked.indexOf(it)>=0;return '<label class="packitem'+(on?' done':'')+'"><input type="checkbox" data-pk="'+esc(it)+'"'+(on?' checked':'')+'><span>'+esc(it)+'</span>'+(custom?'<button class="del" data-pdel="'+esc(it)+'" title="삭제">✕</button>':'')+'</label>';}
+    var all=p.items.concat(BASE_PACK).concat(st.custom), done=all.filter(function(it){return st.checked.indexOf(it)>=0;}).length;
+    var h='<div class="packprog">'+esc(c.emoji||"")+' '+esc(c.name)+' · '+esc(c.dur)+' · 챙긴 것 '+done+'/'+all.length+'</div>';
+    if(p.todo.length)h+='<div class="packsec warn">⚠️ 미리 확인할 것</div>'+p.todo.map(function(t){return '<div class="todo">'+esc(t)+'</div>';}).join("");
+    if(p.items.length)h+='<div class="packsec">🎒 이 여행지 준비물</div>'+p.items.map(function(it){return line(it,false);}).join("");
+    h+='<div class="packsec">🧳 기본 준비물</div>'+BASE_PACK.map(function(it){return line(it,false);}).join("");
+    if(st.custom.length)h+='<div class="packsec">✏️ 내 준비물</div>'+st.custom.map(function(it){return line(it,true);}).join("");
+    $("packBody").innerHTML=h;
+  }
   function starHTML(n){n=Math.max(0,Math.min(5,+n||0));var h="";for(var i=1;i<=5;i++)h+=i<=n?"★":'<span class="off">★</span>';return h;}
   function moveHTML(c){
     var t=travelInfo(c); if(!t.best)return "";
@@ -655,7 +925,7 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
   function renderTabs(){
     var pend=state.cards.filter(function(c){return c.review==="pending";}).length;
     var nos=state.cards.filter(function(c){return c.review==="no";}).length;
-    var defs=[["all","전체"],["review","📝 검토 대기 ("+pend+")"],["np","⛰️ 국립공원"],["t100","🏅 관광 100선"],["must","🇰🇷 필수 명소"],["home","🏠 청주"],["now","이번 달 추천"],["day","당일치기"],["1n","1박 2일"],["2n","2박 3일"],["done","다녀온 곳"],["no","뺀 카드 ("+nos+")"]];
+    var defs=[["all","전체"],["review","📝 검토 대기 ("+pend+")"],["np","⛰️ 국립공원"],["t100","🏅 관광 100선"],["must","🇰🇷 필수 명소"],["home","🏠 청주"],["now","이번 달 추천"],["day","당일치기"],["1n","1박 2일"],["2n","2박 3일"],["done","다녀온 곳"],["mine","✏️ 내 카드"],["no","뺀 카드 ("+nos+")"]];
     $("tabs").innerHTML=defs.map(function(d){return '<button class="tab'+(tab===d[0]?' on':'')+'" data-tab="'+d[0]+'">'+d[1]+'</button>';}).join('');
   }
   function tabFilter(c){
@@ -671,6 +941,7 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
       case "must":return (c.tags||[]).indexOf("필수 명소")>=0;
       case "t100":return (c.tags||[]).indexOf("한국관광100선")>=0;
       case "done":return !!c.visited;
+      case "mine":return !!c.mine;
       case "no":return c.review==="no";
     }
     return true;
@@ -705,6 +976,15 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
     }else apply();
   });
   $("q").addEventListener("input",function(){render();});
+  document.addEventListener("click",function(e){var b=e.target.closest("[data-pack]");if(!b)return;packId=b.getAttribute("data-pack");$("packTitle").textContent="🎒 준비물";renderPack();$("packBg").classList.add("show");});
+  $("packBody").addEventListener("change",function(e){var cb=e.target.closest("[data-pk]");if(!cb)return;var st=loadPack(packId),it=cb.getAttribute("data-pk"),i=st.checked.indexOf(it);if(cb.checked&&i<0)st.checked.push(it);if(!cb.checked&&i>=0)st.checked.splice(i,1);savePack(packId,st);renderPack();});
+  $("packBody").addEventListener("click",function(e){var d=e.target.closest("[data-pdel]");if(!d)return;e.preventDefault();var st=loadPack(packId),it=d.getAttribute("data-pdel");st.custom=st.custom.filter(function(x){return x!==it;});st.checked=st.checked.filter(function(x){return x!==it;});savePack(packId,st);renderPack();});
+  function addPack(){var v=$("packNew").value.trim();if(!v)return;var st=loadPack(packId);if(st.custom.indexOf(v)<0)st.custom.push(v);savePack(packId,st);$("packNew").value="";renderPack();}
+  $("packAddBtn").addEventListener("click",addPack);
+  $("packNew").addEventListener("keydown",function(e){if(e.key==="Enter")addPack();});
+  $("packReset").addEventListener("click",function(){var st=loadPack(packId);st.checked=[];savePack(packId,st);renderPack();});
+  $("packClose").addEventListener("click",function(){$("packBg").classList.remove("show");});
+  $("packBg").addEventListener("click",function(e){if(e.target===this)this.classList.remove("show");});
   function renderEx(){$("exChips").innerHTML=GROUPS.map(function(g){var n=state.cards.filter(function(c){return groupOf(c)===g.id;}).length;return '<button type="button" data-ex="'+g.id+'" class="'+(excluded.indexOf(g.id)>=0?'off':'')+'">'+g.name+' '+n+'</button>';}).join("");}
   renderEx();
   $("exBtn").addEventListener("click",function(){$("exPanel").classList.toggle("show");});
@@ -723,28 +1003,108 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
   $("goReview").addEventListener("click",function(){tab="review";render();$("tabs").scrollIntoView({behavior:"smooth"});});
   $("okAll").addEventListener("click",function(){state.cards.forEach(function(c){if(c.review==="pending")c.review="ok";});render();queueSave();});
   // draw
-  $("drawBtn").addEventListener("click",function(){
-    var m=+fMonth.value||0, d=$("fDur").value, t=$("fTrans").value, v=$("fVisited").value;
-    var pool=state.cards.filter(function(c){
-      if(m&&c.months.indexOf(m)<0)return false;
-      if(d&&c.dur!==d)return false;
-      if(t){var ti=travelInfo(c);if(!(ti.best===t||(t==="KTX"&&ti.ktxHint)))return false;}
-      if(v==="exclude"&&c.visited)return false;
-      if(c.review&&c.review!=="ok")return false;
-      if(isExcluded(c))return false;
-      return true;
-    });
+  function showPick(pool,note){
     var stage=$("stage");
-    if(!pool.length){stage.innerHTML='<div class="placeholder">조건에 맞는 카드가 없어요.<br>조건을 조금 풀어보거나 새 카드를 만들어 주세요.</div>';return;}
+    if(!pool.length){stage.innerHTML='<div class="placeholder">조건에 맞는 카드가 없어요.<br>조건을 조금 풀어보거나 새 카드를 만들어 주세요.</div>';$("drawBtn").disabled=false;return;}
     stage.innerHTML='<div class="placeholder"><div class="shuffle">🎴</div></div>';
-    $("drawBtn").disabled=true;
     setTimeout(function(){
       var pick=pool[Math.floor(Math.random()*pool.length)];
       stage.innerHTML='<div class="flip big" style="width:100%">'+cardHTML(pick,{noActions:true})+'</div>';
       $("drawBtn").disabled=false;
       $("drawBtn").textContent="🎲 다시 뽑기 ("+pool.length+"장 중)";
+      if(note)setStatus(note);
     },700);
+  }
+  $("drawBtn").addEventListener("click",function(){
+    var m=+fMonth.value||0, d=$("fDur").value, t=$("fTrans").value, v=$("fVisited").value, tm=+$("fTime").value||0;
+    var pool=state.cards.filter(function(c){
+      if(m&&c.months.indexOf(m)<0)return false;
+      if(d&&c.dur!==d)return false;
+      if(t){var ti=travelInfo(c);if(!(ti.best===t||(t==="KTX"&&ti.ktxHint)))return false;}
+      if(tm){var hh=hoursOf(c);if(hh!=null&&hh>tm)return false;}
+      if(v==="exclude"&&c.visited)return false;
+      if(c.review&&c.review!=="ok")return false;
+      if(isExcluded(c))return false;
+      return true;
+    });
+    $("drawBtn").disabled=true;
+    if(!$("fWx").checked||!pool.length){showPick(pool);return;}
+    $("stage").innerHTML='<div class="placeholder">☀️ 주말 날씨 확인 중…</div>';
+    var wd=weekendDates();
+    fetchWx(pool).then(function(wx){
+      var ok=pool.filter(function(c){var x=wx[c.id];if(!x)return true;var mx=0;wd.forEach(function(dd){var i=x.time.indexOf(dd);if(i>=0&&x.rain[i]!=null)mx=Math.max(mx,x.rain[i]);});return mx<50;});
+      showPick(ok,"☀️ 이번 주말("+wd.map(function(s){return fmtDate(s).slice(3);}).join("~")+") 강수확률 50% 미만인 곳 "+ok.length+"장 중에서 뽑았어요.");
+    }).catch(function(){showPick(pool,"⚠️ 날씨를 불러오지 못해서 날씨 조건 없이 뽑았어요.");});
   });
+
+  // ---- 다녀온 곳 기록 ----
+  var visitId=null,vStar=0;
+  function renderVStars(){$("vStars").innerHTML=[1,2,3,4,5].map(function(i){return '<button type="button" data-vs="'+i+'" class="'+(i<=vStar?'on':'')+'">★</button>';}).join("");}
+  function openVisit(c){visitId=c.id;var l=getLog(c.id);$("vTitle").textContent=(c.visited?"📒 ":"✓ ")+c.name+(c.visited?" 기록":" 다녀왔어요");
+    $("vDate").value=l.date||(c.visited?"":today());vStar=l.stars||0;$("vNote").value=l.note||"";$("vUndo").style.display=c.visited?"":"none";renderVStars();$("visitBg").classList.add("show");}
+  $("vStars").addEventListener("click",function(e){var b=e.target.closest("[data-vs]");if(!b)return;var n=+b.getAttribute("data-vs");vStar=vStar===n?0:n;renderVStars();});
+  $("vSave").addEventListener("click",function(){var c=state.cards.find(function(x){return x.id===visitId;});if(!c)return;c.visited=true;logs[visitId]={date:$("vDate").value,stars:vStar,note:$("vNote").value.trim()};saveLogs();$("visitBg").classList.remove("show");render();queueSave();});
+  $("vUndo").addEventListener("click",function(){var c=state.cards.find(function(x){return x.id===visitId;});if(!c)return;c.visited=false;delete logs[visitId];saveLogs();$("visitBg").classList.remove("show");render();queueSave();});
+  $("vCancel").addEventListener("click",function(){$("visitBg").classList.remove("show");});
+  function renderLog(){
+    var vis=state.cards.filter(function(c){return c.visited;}),yr=String(new Date().getFullYear());
+    var thisYear=vis.filter(function(c){return (getLog(c.id).date||"").indexOf(yr)===0;}).length;
+    var nps=state.cards.filter(function(c){return (c.tags||[]).indexOf("국립공원")>=0;}),npv=nps.filter(function(c){return c.visited;}).length;
+    var h='<div class="stat"><div><b>'+vis.length+'곳</b><span>다녀온 곳 / 전체 '+state.cards.length+'장</span></div><div><b>'+thisYear+'곳</b><span>'+yr+'년에 다녀온 곳</span></div><div><b>'+npv+'/'+nps.length+'</b><span>⛰️ 국립공원 도장 깨기</span></div></div>';
+    h+='<div class="setsec" style="margin-top:4px">권역별</div><div class="gchips">'+GROUPS.map(function(g){var all=state.cards.filter(function(c){return groupOf(c)===g.id;}),v=all.filter(function(c){return c.visited;}).length;return '<span class="'+(v?'on':'')+'">'+g.name+' '+v+'/'+all.length+'</span>';}).join("")+'</div>';
+    h+='<div class="setsec">다녀온 곳</div>';
+    if(!vis.length)h+='<div class="sethint">아직 기록이 없어요. 카드에서 「✓ 다녀왔어요」를 누르면 여기에 쌓여요.</div>';
+    vis.slice().sort(function(a,b){return (getLog(b.id).date||"").localeCompare(getLog(a.id).date||"");}).forEach(function(c){var l=getLog(c.id);
+      h+='<div class="logitem"><span class="em">'+esc(c.emoji||"📍")+'</span><div style="flex:1"><b>'+esc(c.name)+'</b> '+(l.stars?'<span class="st">'+"★★★★★".slice(0,l.stars)+'</span>':'')+'<small>'+(l.date?esc(fmtDate(l.date)):'날짜 없음')+' · '+esc(c.region)+'</small>'+(l.note?'<div>'+esc(l.note)+'</div>':'')+'</div><button class="btn" style="padding:5px 9px;font-size:12px" data-act="visit" data-id="'+esc(c.id)+'">수정</button></div>';});
+    $("logBody").innerHTML=h;
+  }
+  $("logBtn").addEventListener("click",function(){renderLog();$("logBg").classList.add("show");});
+  $("logClose").addEventListener("click",function(){$("logBg").classList.remove("show");});
+  $("infoClose").addEventListener("click",function(){$("infoBg").classList.remove("show");});
+  ["setBg","visitBg","logBg","infoBg"].forEach(function(id){$(id).addEventListener("click",function(e){if(e.target===this)this.classList.remove("show");});});
+  document.addEventListener("click",function(e){
+    var w=e.target.closest("[data-wx]");if(w){var c=state.cards.find(function(x){return x.id===w.getAttribute("data-wx");});if(c)showWx(c);return;}
+    var hb=e.target.closest("[data-home]");if(hb){var c2=state.cards.find(function(x){return x.id===hb.getAttribute("data-home");});if(c2)showHome(c2);}
+  });
+  fMonth.addEventListener("change",function(){render();});
+  // ---- 설정: 글자 크기·화면 ----
+  var PKEY="trip-cards-prefs",prefs={fs:"m",th:"light"};
+  try{var pp=JSON.parse(localStorage.getItem(PKEY)||"null");if(pp)prefs=Object.assign(prefs,pp);}catch(e){}
+  var mq=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;
+  function applyPrefs(){var b=document.body;b.classList.remove("fs-l","fs-xl");if(prefs.fs!=="m")b.classList.add("fs-"+prefs.fs);
+    var dark=prefs.th==="dark"||(prefs.th==="auto"&&mq&&mq.matches);b.classList.toggle("dark",!!dark);
+    var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute("content",dark?"#15171c":"#24365c");
+    [].forEach.call(document.querySelectorAll("#segFs [data-fs]"),function(x){x.classList.toggle("on",x.getAttribute("data-fs")===prefs.fs);});
+    [].forEach.call(document.querySelectorAll("#segTh [data-th]"),function(x){x.classList.toggle("on",x.getAttribute("data-th")===prefs.th);});}
+  function savePrefs(){try{localStorage.setItem(PKEY,JSON.stringify(prefs));}catch(e){}applyPrefs();}
+  if(mq&&mq.addEventListener)mq.addEventListener("change",applyPrefs);
+  applyPrefs();
+  $("segFs").addEventListener("click",function(e){var b=e.target.closest("[data-fs]");if(!b)return;prefs.fs=b.getAttribute("data-fs");savePrefs();});
+  $("segTh").addEventListener("click",function(e){var b=e.target.closest("[data-th]");if(!b)return;prefs.th=b.getAttribute("data-th");savePrefs();});
+  // ---- 백업·불러오기 ----
+  function showLastBk(){var t="";try{t=localStorage.getItem("trip-backup-at")||"";}catch(e){}$("lastBk").textContent=t?"마지막으로 내보낸 날: "+fmtDate(t):"아직 내보낸 적이 없어요.";}
+  function bkData(){var data={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("trip-")===0&&k!==WXKEY&&k!=="trip-backup-at")data[k]=localStorage.getItem(k);}
+    return {app:"trip-cards",ver:1,saved:new Date().toISOString(),data:data};}
+  function bkFile(){var o=bkData(),name="여행카드_기록_"+today().replace(/-/g,"")+".json";return new File([JSON.stringify(o)],name,{type:"application/json"});}
+  function markBk(){try{localStorage.setItem("trip-backup-at",today());}catch(e){}showLastBk();}
+  $("setBtn").addEventListener("click",function(){showLastBk();$("impBox").classList.remove("show");
+    try{$("bkShare").style.display=(navigator.canShare&&navigator.canShare({files:[bkFile()]}))?"":"none";}catch(e){$("bkShare").style.display="none";}
+    $("setBg").classList.add("show");});
+  $("setClose").addEventListener("click",function(){$("setBg").classList.remove("show");});
+  $("bkSave").addEventListener("click",function(){var f=bkFile(),u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove();},1000);markBk();setStatus("📤 기록 파일을 저장했어요: "+f.name);});
+  $("bkShare").addEventListener("click",function(){var f=bkFile();navigator.share({files:[f],title:"여행 카드 기록"}).then(markBk).catch(function(){});});
+  var pending=null;
+  $("bkLoad").addEventListener("click",function(){$("bkFile").value="";$("bkFile").click();});
+  $("bkFile").addEventListener("change",function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){
+    try{var o=JSON.parse(rd.result);if(!o||o.app!=="trip-cards"||!o.data)throw 0;pending=o;
+      var st={};try{st=JSON.parse(o.data["trip-cards-state-v1"]||"{}");}catch(e){}var vn=(st.cards||[]).filter(function(c){return c.visited;}).length,mn=(st.cards||[]).filter(function(c){return c.mine;}).length;
+      $("impMsg").innerHTML="<b>"+esc(fmtDate(String(o.saved).slice(0,10)))+"</b>에 저장한 기록이에요. (다녀온 곳 "+vn+"곳 · 내가 만든 카드 "+mn+"장)<br>지금 이 폰의 기록을 <b>이 파일 내용으로 바꿀까요?</b>";$("impBox").classList.add("show");
+    }catch(e){pending=null;$("impMsg").textContent="여행 카드 기록 파일이 아니에요. 「여행카드_기록_날짜.json」 파일을 골라 주세요.";$("impBox").classList.add("show");}};rd.readAsText(f);});
+  $("impNo").addEventListener("click",function(){pending=null;$("impBox").classList.remove("show");});
+  $("impYes").addEventListener("click",function(){if(!pending){$("impBox").classList.remove("show");return;}
+    var rm=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("trip-")===0&&k!=="trip-backup-at")rm.push(k);}
+    rm.forEach(function(k){localStorage.removeItem(k);});Object.keys(pending.data).forEach(function(k){if(k.indexOf("trip-")===0)localStorage.setItem(k,pending.data[k]);});
+    location.reload();});
 
   // tabs & card actions
   document.addEventListener("click",function(e){
@@ -755,7 +1115,7 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
       var id=ab.getAttribute("data-id");var c=state.cards.find(function(x){return x.id===id;});
       if(!c)return;
       var act=ab.getAttribute("data-act");
-      if(act==="visit"){c.visited=!c.visited;render();queueSave();}
+      if(act==="visit"){openVisit(c);}
       else if(act==="ok"||act==="no"){c.review=act;render();queueSave();}
       else openModal(c);
     }
@@ -779,8 +1139,15 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
   });
   $("iColors").addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(!b)return;cSel=b.getAttribute("data-c");renderColorPick();});
 
+  $("iNear").innerHTML='<option value="">선택 안 함</option><option value="here">📍 지금 있는 곳 (그 장소에 와 있을 때)</option>'+ORIGINS.filter(function(o){return o.id!=="here";}).map(function(o){return '<option value="'+o.id+'">'+o.name.replace("청주·오송","청주")+' 근처</option>';}).join("")+'<option value="keep">(지금 위치 유지)</option>';
+  var nearHere=null;
+  $("iNear").addEventListener("change",function(){if(this.value!=="here")return;var sel=this;if(!navigator.geolocation){$("mErr").textContent="이 기기에서는 현재 위치를 쓸 수 없어요.";sel.value="";return;}
+    $("mErr").textContent="📍 위치 확인 중…";navigator.geolocation.getCurrentPosition(function(p){nearHere={lat:Math.round(p.coords.latitude*1000)/1000,lng:Math.round(p.coords.longitude*1000)/1000};$("mErr").textContent="📍 지금 위치를 이 카드 위치로 써요.";},function(){$("mErr").textContent="위치 권한이 없어서 쓸 수 없어요. 도시를 골라 주세요.";sel.value="";},{timeout:10000});});
   function openModal(c){
     editingId=c?c.id:null;
+    var mineCard=!c||c.mine;
+    $("iNearRow").classList.toggle("hide",!mineCard);
+    $("iNear").value=c&&c.lat!=null?"keep":"";nearHere=null;
     $("mTitle").textContent=c?"카드 수정하기":"새 카드 만들기";
     $("iEmoji").value=c?c.emoji:"";
     $("iName").value=c?c.name:"";
@@ -825,8 +1192,12 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
       do:$("iDo").value.split(/\n/).map(function(s){return s.trim();}).filter(Boolean),
       eat:$("iEat").value.trim(),memo:$("iMemo").value.trim()
     };
-    if(editingId){var c=state.cards.find(function(x){return x.id===editingId;});Object.assign(c,data);c.userEdited=true;}
-    else{data.id="c"+Date.now().toString(36);data.visited=false;data.review="ok";data.tags=[];state.cards.unshift(data);}
+    var nv=$("iNear").value;
+    if(nv==="here"&&nearHere){data.lat=nearHere.lat;data.lng=nearHere.lng;}
+    else if(nv&&nv!=="keep"&&nv!=="here"){var oo=ORIGINS.find(function(o){return o.id===nv;});if(oo){data.lat=oo.lat;data.lng=oo.lng;}}
+    else if(nv===""&&(!editingId||(state.cards.find(function(x){return x.id===editingId;})||{}).mine)){data.lat=null;data.lng=null;}
+    if(editingId){var c=state.cards.find(function(x){return x.id===editingId;});Object.assign(c,data);c.userEdited=true;if(!c.mine)c.checked=ym()+" (직접 수정)";}
+    else{data.id="c"+Date.now().toString(36);data.visited=false;data.review="ok";data.tags=[];data.mine=true;state.cards.unshift(data);}
     closeModal();render();queueSave();
   });
   $("mDelete").addEventListener("click",function(){$("confirmBg").classList.add("show");});
@@ -835,7 +1206,7 @@ select{font-family:inherit;font-size:14px;padding:8px 10px;border-radius:10px;bo
     state.cards=state.cards.filter(function(x){return x.id!==editingId;});
     $("confirmBg").classList.remove("show");closeModal();render();queueSave();
   });
-  document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeModal();$("confirmBg").classList.remove("show");}});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeModal();$("confirmBg").classList.remove("show");["setBg","visitBg","logBg","infoBg","packBg"].forEach(function(id){$(id).classList.remove("show");});}});
 
   // ---- saving: rebuild the full document from state and publish ----
   function buildDoc(){
