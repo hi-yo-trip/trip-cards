@@ -335,8 +335,9 @@ body.dark .gchips span.on{background:#1f3327;color:#bfe5cb}
   <div class="modal">
     <h3 id="vTitle">✓ 다녀왔어요</h3>
     <div class="form">
-      <label>다녀온 날<input type="date" id="vDate"></label>
-      <label>내 별점<div class="starpick" id="vStars"></div></label>
+      <label>가는 날<input type="date" id="vDate"></label>
+      <label>오는 날 <span id="vNights" style="color:var(--navy);font-weight:700"></span><input type="date" id="vEnd"></label>
+      <label class="full">내 별점<div class="starpick" id="vStars"></div></label>
       <label class="full">한 줄 기록<textarea id="vNote" placeholder="예: 해 질 녘 갈대밭이 최고. 꼬막정식 맛집은 줄이 길었음"></textarea></label>
     </div>
     <div class="foot"><button class="btn danger" id="vUndo" style="margin-right:auto">다녀옴 취소</button><button class="btn" id="vCancel">닫기</button><button class="btn primary" id="vSave">저장</button></div>
@@ -396,7 +397,7 @@ body.dark .gchips span.on{background:#1f3327;color:#bfe5cb}
     return '<article class="card'+(c.review==="no"?' no':'')+'">'+
       '<div class="pic">'+sceneSVG(c)+'<div class="stars" title="추천 점수 '+(c.stars||0)+'/5">'+starHTML(c.stars)+'</div></div>'+
       '<div class="band" style="background:'+esc(c.color||COLORS[0])+'">'+
-        (c.visited?'<span class="visited">✓ 다녀옴'+(getLog(c.id).date?' '+esc(fmtDate(getLog(c.id).date)):'')+'</span>':'')+
+        (c.visited?'<span class="visited">✓ 다녀옴'+(getLog(c.id).date?' '+esc(fmtRange(getLog(c.id))):'')+'</span>':'')+
         '<div class="emoji">'+esc(c.emoji||'📍')+'</div>'+
         '<div class="name">'+esc(c.name)+'</div>'+
         '<div class="region">'+esc(c.region)+'</div>'+
@@ -785,6 +786,12 @@ body.dark .gchips span.on{background:#1f3327;color:#bfe5cb}
   var INFO_DATE="2026년 11월";
   function ym(){var d=new Date();return d.getFullYear()+"년 "+(d.getMonth()+1)+"월";}
   function fmtDate(s){var p=String(s||"").split("-");return p.length===3?p[0].slice(2)+"."+(+p[1])+"."+(+p[2]):"";}
+  function addDays(s,n){var d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  function nightsOf(a,b){if(!a||!b)return 0;return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5);}
+  function durTxt(n){return n<=0?"당일":n+"박 "+(n+1)+"일";}
+  function fmtRange(l,withDur){if(!l||!l.date)return "";var s=fmtDate(l.date);if(!l.end||l.end<=l.date)return s+(withDur?" · 당일":"");
+    var a=l.date.split("-"),b=l.end.split("-"),e=a[0]!==b[0]?fmtDate(l.end):(a[1]!==b[1]?(+b[1])+"."+(+b[2]):String(+b[2]));
+    return s+"~"+e+(withDur?" · "+durTxt(nightsOf(l.date,l.end)):"");}
   function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
   // ---- 편도 시간 ----
   function parseH(s){if(!s)return null;if(/아주 가까/.test(s))return 0.2;var a=/(\d+)\s*시간/.exec(s),b=/(\d+)\s*분/.exec(s);if(!a&&!b)return null;return (a?+a[1]:0)+(b?+b[1]/60:0);}
@@ -1041,21 +1048,30 @@ body.dark .gchips span.on{background:#1f3327;color:#bfe5cb}
   var visitId=null,vStar=0;
   function renderVStars(){$("vStars").innerHTML=[1,2,3,4,5].map(function(i){return '<button type="button" data-vs="'+i+'" class="'+(i<=vStar?'on':'')+'">★</button>';}).join("");}
   function openVisit(c){visitId=c.id;var l=getLog(c.id);$("vTitle").textContent=(c.visited?"📒 ":"✓ ")+c.name+(c.visited?" 기록":" 다녀왔어요");
-    $("vDate").value=l.date||(c.visited?"":today());vStar=l.stars||0;$("vNote").value=l.note||"";$("vUndo").style.display=c.visited?"":"none";renderVStars();$("visitBg").classList.add("show");}
+    var nn=c.dur==="2박 3일"?2:c.dur==="1박 2일"?1:0;
+    if(l.date){$("vDate").value=l.date;$("vEnd").value=l.end||l.date;}
+    else if(c.visited){$("vDate").value="";$("vEnd").value="";}
+    else{$("vEnd").value=today();$("vDate").value=addDays(today(),-nn);}
+    showNights();vStar=l.stars||0;$("vNote").value=l.note||"";$("vUndo").style.display=c.visited?"":"none";renderVStars();$("visitBg").classList.add("show");}
+  function showNights(){var a=$("vDate").value,b=$("vEnd").value;$("vNights").textContent=a&&b?(b<a?"⚠️ 가는 날보다 빨라요":"· "+durTxt(nightsOf(a,b))):"";}
+  $("vDate").addEventListener("change",function(){if(this.value&&(!$("vEnd").value||$("vEnd").value<this.value))$("vEnd").value=this.value;showNights();});
+  $("vEnd").addEventListener("change",showNights);
   $("vStars").addEventListener("click",function(e){var b=e.target.closest("[data-vs]");if(!b)return;var n=+b.getAttribute("data-vs");vStar=vStar===n?0:n;renderVStars();});
-  $("vSave").addEventListener("click",function(){var c=state.cards.find(function(x){return x.id===visitId;});if(!c)return;c.visited=true;logs[visitId]={date:$("vDate").value,stars:vStar,note:$("vNote").value.trim()};saveLogs();$("visitBg").classList.remove("show");render();queueSave();});
+  $("vSave").addEventListener("click",function(){var c=state.cards.find(function(x){return x.id===visitId;});if(!c)return;var a=$("vDate").value,b=$("vEnd").value||a;if(a&&b<a){$("vNights").textContent="⚠️ 오는 날을 가는 날 이후로 골라 주세요";return;}if(!a&&b)a=b;
+    c.visited=true;logs[visitId]={date:a,end:b,stars:vStar,note:$("vNote").value.trim()};saveLogs();$("visitBg").classList.remove("show");render();queueSave();});
   $("vUndo").addEventListener("click",function(){var c=state.cards.find(function(x){return x.id===visitId;});if(!c)return;c.visited=false;delete logs[visitId];saveLogs();$("visitBg").classList.remove("show");render();queueSave();});
   $("vCancel").addEventListener("click",function(){$("visitBg").classList.remove("show");});
   function renderLog(){
     var vis=state.cards.filter(function(c){return c.visited;}),yr=String(new Date().getFullYear());
     var thisYear=vis.filter(function(c){return (getLog(c.id).date||"").indexOf(yr)===0;}).length;
+    var days=vis.reduce(function(s,c){var l=getLog(c.id);return s+(l.date&&l.date.indexOf(yr)===0?nightsOf(l.date,l.end||l.date)+1:0);},0);
     var nps=state.cards.filter(function(c){return (c.tags||[]).indexOf("국립공원")>=0;}),npv=nps.filter(function(c){return c.visited;}).length;
-    var h='<div class="stat"><div><b>'+vis.length+'곳</b><span>다녀온 곳 / 전체 '+state.cards.length+'장</span></div><div><b>'+thisYear+'곳</b><span>'+yr+'년에 다녀온 곳</span></div><div><b>'+npv+'/'+nps.length+'</b><span>⛰️ 국립공원 도장 깨기</span></div></div>';
+    var h='<div class="stat"><div><b>'+vis.length+'곳</b><span>다녀온 곳 / 전체 '+state.cards.length+'장</span></div><div><b>'+thisYear+'곳 · '+days+'일</b><span>'+yr+'년에 다녀온 곳 · 여행한 날</span></div><div><b>'+npv+'/'+nps.length+'</b><span>⛰️ 국립공원 도장 깨기</span></div></div>';
     h+='<div class="setsec" style="margin-top:4px">권역별</div><div class="gchips">'+GROUPS.map(function(g){var all=state.cards.filter(function(c){return groupOf(c)===g.id;}),v=all.filter(function(c){return c.visited;}).length;return '<span class="'+(v?'on':'')+'">'+g.name+' '+v+'/'+all.length+'</span>';}).join("")+'</div>';
     h+='<div class="setsec">다녀온 곳</div>';
     if(!vis.length)h+='<div class="sethint">아직 기록이 없어요. 카드에서 「✓ 다녀왔어요」를 누르면 여기에 쌓여요.</div>';
     vis.slice().sort(function(a,b){return (getLog(b.id).date||"").localeCompare(getLog(a.id).date||"");}).forEach(function(c){var l=getLog(c.id);
-      h+='<div class="logitem"><span class="em">'+esc(c.emoji||"📍")+'</span><div style="flex:1"><b>'+esc(c.name)+'</b> '+(l.stars?'<span class="st">'+"★★★★★".slice(0,l.stars)+'</span>':'')+'<small>'+(l.date?esc(fmtDate(l.date)):'날짜 없음')+' · '+esc(c.region)+'</small>'+(l.note?'<div>'+esc(l.note)+'</div>':'')+'</div><button class="btn" style="padding:5px 9px;font-size:12px" data-act="visit" data-id="'+esc(c.id)+'">수정</button></div>';});
+      h+='<div class="logitem"><span class="em">'+esc(c.emoji||"📍")+'</span><div style="flex:1"><b>'+esc(c.name)+'</b> '+(l.stars?'<span class="st">'+"★★★★★".slice(0,l.stars)+'</span>':'')+'<small>'+(l.date?esc(fmtRange(l,true)):'날짜 없음')+' · '+esc(c.region)+'</small>'+(l.note?'<div>'+esc(l.note)+'</div>':'')+'</div><button class="btn" style="padding:5px 9px;font-size:12px" data-act="visit" data-id="'+esc(c.id)+'">수정</button></div>';});
     $("logBody").innerHTML=h;
   }
   $("logBtn").addEventListener("click",function(){renderLog();$("logBg").classList.add("show");});
