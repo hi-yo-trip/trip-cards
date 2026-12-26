@@ -1,5 +1,5 @@
 // HiYO 여행 뽑기 - 오프라인 지원 (앱 파일을 휴대폰에 저장해 두고 인터넷 없이 열기)
-const CACHE = "trip-cards-v25";
+const CACHE = "trip-cards-v27";
 const FILES = ["./", "./index.html", "./manifest.webmanifest",
   "./icon-friends-192.png", "./icon-friends-512.png", "./icon-friends-maskable-512.png",
   "./fonts/NanumSquareRoundR.woff2", "./fonts/NanumSquareRoundB.woff2", "./fonts/NanumSquareRoundEB.woff2"];
